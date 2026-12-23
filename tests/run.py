@@ -49,9 +49,31 @@ try:
     pg.click('#replay'); pg.wait_for_timeout(300)
     # numbers
     pg.click('#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
-    for n in '136': pg.click(f'.nb[data-n="{n}"]'); pg.wait_for_timeout(300)
+    for n in (0, 2, 5): pg.locator('.nb').nth(n).click(); pg.wait_for_timeout(300)
     pg.screenshot(path='/tmp/a5.png')
     print('log', pg.evaluate('window.__log'))
+    print('errors', errs)
+    b.close()
+
+    # ---- image art: swap one item to a picture and check it renders and plays ----
+    import json
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    pg=b.new_page(viewport={'width':820,'height':1100}); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
+    items=json.load(open(os.path.join(ROOT,'content/items.json')))
+    for it in items:
+        if it['id']=='circle': it['art']={'type':'image','src':'tests/fixtures/apple.png'}
+    pg.route('**/content/items.json', lambda r: r.fulfill(body=json.dumps(items), content_type='application/json'))
+    pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(500)
+    pg.click('[data-go=dropbox]'); pg.wait_for_timeout(500)
+    print('image piece', pg.locator('.piece[data-id=circle] img').count(), 'image hole', pg.locator('.db-hole[data-id=circle] .art-cut').count())
+    pg.screenshot(path='/tmp/img-dropbox.png')
+    pc=pg.locator('.piece[data-id=circle]'); drag(pg,pc,pg.locator('.db-hole[data-id=circle]')); pg.wait_for_timeout(900)
+    print('image piece dropped', pg.locator('.piece[data-id=circle]').count()==0)
+    pg.click('#home'); pg.click('[data-go=puzzle]'); pg.click('[data-mode=shape]'); pg.wait_for_timeout(400)
+    print('image recess', pg.locator('.pz-hole[data-id=circle] .art-cut').count())
+    pg.screenshot(path='/tmp/img-puzzle.png')
     print('errors', errs)
     b.close()
 finally:
