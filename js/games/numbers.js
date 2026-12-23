@@ -1,6 +1,6 @@
 /* numbers.js — 數字按按看: tap a number to hear your own recording of it. */
 (function () {
-  const K = window.Kid, D = K.draw, A = K.audio;
+  const K = window.Kid, D = K.draw, A = K.audio, U = K.ui;
 
   K.games.numbers = {
     label: '數字按按看',
@@ -16,7 +16,7 @@
         A.play(s.rec);
         timers.forEach(clearTimeout); timers = [];
         grid.querySelectorAll('.nb').forEach(x => { x.classList.remove('go'); x.querySelectorAll('i').forEach(i => { i.classList.remove('on'); i.style.background = ''; }); });
-        void b.offsetWidth; b.classList.add('go');
+        void b.offsetWidth; b.classList.add('go'); U.sparks(b, s.c);
         const dots = [...b.querySelectorAll('i')];
         dots.forEach((x, i) => timers.push(setTimeout(() => { x.classList.add('on'); x.style.background = s.c; }, 700 + i * 380)));
         timers.push(setTimeout(() => { b.classList.remove('go'); dots.forEach(x => { x.classList.remove('on'); x.style.background = ''; }); }, 700 + dots.length * 380 + 1600));

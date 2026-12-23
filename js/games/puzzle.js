@@ -72,7 +72,7 @@
           p.remove();
           h.insertAdjacentHTML('beforeend', pieceHTML(s));
           h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit');
-          A.fx.ding();
+          A.fx.ding(); U.sparks(h, s.c);
           const said = feedback(s);
           if (st.placed.length === st.holes.length) finish(said);
           return true;
