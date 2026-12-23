@@ -1,32 +1,47 @@
 # toddler-playbox 專案規則
 
 給還不識字的幼兒（約 1–3 歲）玩的網頁遊戲盒，放在 GitHub Pages。
-之後會改寫成 Swift 的 iPad App，所以設計和遊戲內容要能沿用。
+之後會改寫成 Swift 的 iPad App，所以內容（content/）和視覺規格（README）要能直接沿用。
 
 ## 溝通
 - 用繁體中文回答。
 - 使用者常用手機開發，回覆要短、好讀，避免要使用者自己打指令。
 
+## 架構：內容、外觀、規則三層分開（細節見 README.md）
+- **content/**（有什麼）：items.json、games.json、theme.json、sounds.json。
+  加拼片、換顏色、換錄音、調秒數 → 只改這裡，不改程式。
+- **js/core/art.js + css/app.css**（長什麼樣子）：拼片、凹槽、洞都由 art.js 產生；
+  拼片可以是內建形狀、文字（字母數字）或圖片（img/）。遊戲不自己畫東西。
+- **js/games/**（怎麼玩）：每個遊戲一個檔案，只寫規則，資料從 Kid.assets / Kid.content 拿。
+- 共用模組在 js/core/：
+  - 聲音只經過 audio.js；遊戲裡不要 new Audio() 或 new AudioContext()。
+  - 拖曳只用 touch.js 的 Kid.drag()。
+  - 內容只經過 assets.js（Kid.assets.item(id)）。
+  - 結束畫面、火花、紙片、圖示用 ui.js。
+- 新遊戲：js/games/名稱.js（格式照 numbers.js：tile() + mount() 回傳 { unmount, restart?, state? }），
+  在 index.html 加 script，在 content/games.json 的 order 和設定加上它，並加進 tests/run.py。
+- 新錄音：轉成 MP3（ffmpeg 去掉開頭空白、loudnorm），放 snd/，登記在 content/sounds.json。
+- 新圖片：去背 PNG 放 img/，在 items.json 用 "art": { "type": "image", "src": "img/…" }。
+
 ## 畫面與內容
-- 畫面上不要有任何文字，全部用圖示。文字只放在 aria-label 或 .sr（螢幕閱讀用）。
-- 聲音優先用家長自己的錄音（snd/），沒有錄音時才用語音合成。
-- 形狀和數字是立體的木頭積木風格，不要木紋。顏色用 draw.js 裡的彩虹色。
-- 放對最後一塊後，等前一個聲音播完再停 1 秒，才播 great.mp3（好棒）。
+- 畫面上不要有任何文字，全部用圖示。文字只放在 aria-label 或 .sr。
+- 視覺風格照 README.md 的「視覺風格」表：同一套顏色、圓角、厚邊、按下去下沉、同樣的放對／放錯／完成回饋。
+  樣式數值只用 css/app.css 最上面的設計參數，不要另訂顏色或陰影。
+- 聲音優先用家長自己的錄音，沒有錄音時才用語音合成。
+- 放對最後一塊後，等前一個聲音播完再停 greatPauseMs（1 秒），才播 great（好棒）。
 
-## 架構（細節見 README.md）
-- 聲音只經過 js/audio.js；遊戲裡不要自己 new Audio() 或 new AudioContext()。
-- 拖曳只用 js/touch.js 的 Kid.drag()。
-- 形狀、顏色只在 js/draw.js 改。
-- 新遊戲放 js/games/，在 index.html 加 script，在 app.js 的 ORDER 加名字。
-- 新錄音放 snd/，在 app.js 最上面 A.load() 登記。
-- 錄音轉成 MP3（ffmpeg：去掉開頭空白、loudnorm 調音量）。
+## Coding style
+- 純 JavaScript，不用建置工具；每個檔案包在 `(function () { ... })();` 裡，只透過 `window.Kid` 溝通。
+- 縮排 2 格、單引號、句尾分號，只用 const / let。
+- 註解用英文；每個檔案開頭一段說明它負責什麼。
+- 檔名全小寫；CSS 類別依遊戲加前綴（pz- 拼板、db- 投投盒、nb- 數字頁、art- 外觀）。
+- 從 content 或外部來的文字放進 HTML 前要用 Kid.art.esc() 跳脫。
 
-## 改完之後
-1. 跑自動測試：`python3 tests/run.py`（需要 playwright 和 Chrome）。
-   要看到三種拼板模式、投投盒都出現結束畫面，errors 是空的。
-2. 測試通過後，先告訴使用者改了什麼、測試結果，**問過使用者才 commit 和 push**。
-3. push 到 main 後 GitHub Pages 會自動更新。提醒使用者照 CHECKLIST.md 在手機或 iPad 上確認聲音和手感。
-
-## 之後轉 Swift
-- 保持遊戲內容（形狀、顏色、錄音對應）和程式分開，方便 Swift 版沿用。
-- 重要的行為細節寫進 README.md，轉換時當規格用。
+## Git
+- 一個 commit 只做一件事。訊息格式「類型: 中文說明」，類型：
+  feat 新功能、fix 修 bug、style 外觀、refactor 整理程式、asset 錄音圖片、docs 文件、test 測試、chore 其他。
+  需要時在下面空一行列出細節。
+- 改完先跑 `python3 tests/run.py`（需要 playwright 和 Chrome），全部通過才 commit。
+- 小修改：測試通過 → 告訴使用者改了什麼和測試結果 → **使用者同意後**才 commit 並 push 到 main。
+- 大功能：在 `feat/名稱` 分支做，push 分支後請使用者確認，**同意後**才合併到 main。
+- push 到 main 後 GitHub Pages 會自動更新，提醒使用者照 CHECKLIST.md 在手機或 iPad 上確認聲音和手感。
