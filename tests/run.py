@@ -76,5 +76,61 @@ try:
     pg.screenshot(path='/tmp/img-puzzle.png')
     print('errors', errs)
     b.close()
+
+    # ---- touch: two fingers at once, and the guard against accidental gestures ----
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    ctx=b.new_context(viewport={'width':820,'height':1100},has_touch=True)
+    pg=ctx.new_page(); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
+    # Record whether the page blocked each touch (window listeners run after the app's document listeners).
+    pg.add_init_script("""window.__blocked={};['touchstart','touchmove'].forEach(t=>addEventListener(t,e=>{window.__blocked[t]=e.defaultPrevented;if(e.touches.length>1)window.__blocked[t+'2']=e.defaultPrevented},{passive:true}))""")
+    pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(400)
+    pg.click('[data-go=puzzle]'); pg.wait_for_timeout(400)
+    cdp=ctx.new_cdp_session(pg)
+    def touch(kind, pts):
+        cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':x,'y':y,'id':i} for i,(x,y) in enumerate(pts)]})
+    def center(loc):
+        bb=loc.bounding_box(); return (bb['x']+bb['width']/2, bb['y']+bb['height']/2)
+
+    # 1. Two fingers drag two different pieces into their holes at the same time.
+    p1,p2=pg.locator('.tray .piece').nth(0),pg.locator('.tray .piece').nth(1)
+    id1,id2=p1.get_attribute('data-id'),p2.get_attribute('data-id')
+    a1,a2=center(p1),center(p2)
+    t1,t2=center(pg.locator(f'.pz-hole[data-id="{id1}"]')),center(pg.locator(f'.pz-hole[data-id="{id2}"]'))
+    touch('touchStart',[a1,a2])
+    for k in range(1,11):
+        f=k/10
+        touch('touchMove',[(a1[0]+(t1[0]-a1[0])*f,a1[1]+(t1[1]-a1[1])*f),(a2[0]+(t2[0]-a2[0])*f,a2[1]+(t2[1]-a2[1])*f)])
+    touch('touchEnd',[]); pg.wait_for_timeout(500)
+    placed=[pg.locator(f'.pz-hole[data-id="{i}"] .piece').count() for i in (id1,id2)]
+    print('two-finger drag placed both', placed==[1,1])
+
+    # 2. Swipe in from the left edge is blocked (that is the iPad "back" gesture).
+    touch('touchStart',[(5,500)]); touch('touchMove',[(80,500)]); touch('touchEnd',[])
+    print('edge swipe blocked', pg.evaluate('window.__blocked.touchstart'))
+    # A touch in the middle of the page is not blocked.
+    touch('touchStart',[(410,900)]); touch('touchEnd',[])
+    print('middle touch allowed', pg.evaluate('window.__blocked.touchstart')==False)
+
+    # 3. Pulling down at the top of the page is blocked (pull-to-refresh); pulling up is allowed.
+    pg.evaluate('scrollTo(0,0)')
+    touch('touchStart',[(410,300)]); touch('touchMove',[(410,420)])
+    down=pg.evaluate('window.__blocked.touchmove'); touch('touchEnd',[])
+    touch('touchStart',[(410,420)]); touch('touchMove',[(410,300)])
+    up=pg.evaluate('window.__blocked.touchmove'); touch('touchEnd',[])
+    print('pull-down blocked', down, 'pull-up allowed', up==False)
+    print('overscroll off', pg.evaluate("getComputedStyle(document.documentElement).overscrollBehaviorY")=='none')
+
+    # 4. Pinch (two fingers moving apart on empty space) is blocked.
+    touch('touchStart',[(300,1050),(500,1050)]); pg.wait_for_timeout(100)
+    pinch=pg.evaluate('window.__blocked.touchstart2'); touch('touchEnd',[])
+    print('pinch blocked', pinch, 'page zoom off', pg.evaluate("getComputedStyle(document.body).touchAction")=='pan-y')
+
+    # 5. Going "back" does not leave the game.
+    pg.evaluate('history.back()'); pg.wait_for_timeout(600)
+    print('back stays in game', pg.locator('.pz-board').count()==1 and pg.url.endswith('/index.html'))
+    print('errors', errs)
+    b.close()
 finally:
   srv.terminate()
