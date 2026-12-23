@@ -60,6 +60,9 @@
   function guard() {
     let y0 = 0;
     document.addEventListener('touchstart', e => {
+      // A second finger means a pinch is starting: stop it before the browser zooms.
+      // (Pieces are still dragged by pointer events, so two-finger dragging keeps working.)
+      if (e.touches.length > 1) { e.preventDefault(); return; }
       const t = e.touches[0]; y0 = t.clientY;
       if ((t.clientX < 16 || t.clientX > innerWidth - 16) && !e.target.closest('button')) e.preventDefault();
     }, { passive: false });
