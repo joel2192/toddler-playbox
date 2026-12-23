@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寶寶遊戲盒</title>
+<meta name="claude:search" content="給幼兒玩的遊戲合集，畫面沒有文字，全部用圖示操作。首頁有三個大圖示：形狀拼板（把立體形狀、字母、數字放回木板凹槽）、形狀投投盒（把形狀投進盒子的洞，會掉下去發出咚聲）、數字按按看（按數字播放家長錄的唸法）。也叫幼兒益智遊戲、shape sorter、點讀遊戲。">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05080d"/><stop offset=".55" stop-color="#1a2433"/><stop offset="1" stop-color="#34445a"/></linearGradient>
+</defs></svg>
+
+<header class="bar">
+  <button class="ib" id="home" aria-label="回首頁" hidden></button>
+  <span></span>
+  <div class="grp"><div id="tools"></div><button class="ib" id="again" aria-label="重新開始" hidden></button></div>
+</header>
+<main id="view"></main>
+
+<div class="ov on" id="go" role="dialog" aria-modal="true" aria-label="開始">
+  <button class="big" id="gob" aria-label="開始玩"></button>
+  <span class="bob" id="gospk" aria-hidden="true"></span>
+</div>
+<div class="ov" id="win" role="dialog" aria-modal="true" aria-label="完成了">
+  <span id="winstar" aria-hidden="true"></span>
+  <div class="row">
+    <button class="big" id="replay" aria-label="再玩一次"></button>
+    <button class="big alt" id="next" aria-label="換玩別的" hidden></button>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- shared modules -->
+<script src="js/draw.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/touch.js"></script>
+<script src="js/ui.js"></script>
+<!-- games: each adds itself to Kid.games -->
+<script src="js/games/puzzle.js"></script>
+<script src="js/games/dropbox.js"></script>
+<script src="js/games/numbers.js"></script>
+<!-- shell -->
+<script src="js/app.js"></script>
+</body>
+</html>

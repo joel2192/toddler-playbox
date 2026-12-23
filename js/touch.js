@@ -1,0 +1,80 @@
+/* touch.js — dragging pieces with any number of fingers at once,
+   plus the guard against accidental back-swipe, pull-to-refresh and pinch zoom. */
+(function () {
+  const K = (window.Kid = window.Kid || {});
+
+  // drag(root, {onDrop}) makes every .piece[data-id] inside root draggable.
+  // onDrop(piece, info) returns:
+  //   true     – the game took the piece (it animates or removes it itself)
+  //   'shake'  – wrong place: slide back and shake
+  //   anything else – slide back quietly
+  // Returns a function that removes the listeners.
+  function drag(root, opt) {
+    const active = new Map();
+    const down = e => {
+      const p = e.target.closest('.piece[data-id]');
+      if (!p || p.dataset.busy) return;
+      for (const d of active.values()) if (d.p === p) return;
+      e.preventDefault();
+      try { p.setPointerCapture(e.pointerId); } catch (_) {}
+      p.classList.remove('back', 'shake'); p.classList.add('drag');
+      active.set(e.pointerId, { p, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
+    };
+    const move = e => {
+      const d = active.get(e.pointerId); if (!d) return;
+      d.dx = e.clientX - d.x; d.dy = e.clientY - d.y;
+      d.p.style.transform = `translate(${d.dx}px,${d.dy}px) scale(1.06)`;
+    };
+    const up = e => {
+      const d = active.get(e.pointerId); if (!d) return;
+      active.delete(e.pointerId);
+      const p = d.p; p.classList.remove('drag');
+      if (!p.isConnected) return;
+      const r = p.getBoundingClientRect();
+      const info = { dx: d.dx, dy: d.dy, cx: r.left + r.width / 2, cy: r.top + r.height / 2, rect: r };
+      const res = e.type === 'pointercancel' ? false : opt.onDrop(p, info);
+      if (res === true) return;
+      p.classList.add('back'); p.style.transform = '';
+      if (res === 'shake') { void p.offsetWidth; p.classList.add('shake'); }
+    };
+    root.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      root.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      active.clear();
+    };
+  }
+
+  // Which of nodes contains the point (x, y)?
+  function hit(nodes, x, y) {
+    for (const n of nodes) { const b = n.getBoundingClientRect(); if (x > b.left && x < b.right && y > b.top && y < b.bottom) return n; }
+    return null;
+  }
+
+  // Guard: block system gestures that make kids leave the game by accident.
+  function guard() {
+    let y0 = 0;
+    document.addEventListener('touchstart', e => {
+      const t = e.touches[0]; y0 = t.clientY;
+      if ((t.clientX < 16 || t.clientX > innerWidth - 16) && !e.target.closest('button')) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchmove', e => {
+      if (e.touches.length > 1) { e.preventDefault(); return; }
+      const top = (document.scrollingElement || document.documentElement).scrollTop <= 0;
+      if (top && e.touches[0].clientY > y0) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('contextmenu', e => { if (e.target.closest('main,#view')) e.preventDefault(); });
+    try {
+      history.pushState(null, '', location.href);
+      addEventListener('popstate', () => { try { history.pushState(null, '', location.href); } catch (e) {} });
+    } catch (e) {}
+  }
+
+  K.drag = drag; K.hit = hit; K.guard = guard;
+})();
