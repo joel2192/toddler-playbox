@@ -45,6 +45,19 @@ svg{-webkit-user-drag:none}
 @keyframes shake{25%{translate:-8px 0}75%{translate:8px 0}}
 .spark{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;z-index:5}
 
+/* ---- art: image pieces, and recesses/holes cut from an image's outline ---- */
+.art{position:relative;display:block;width:100%;height:100%}
+.art-img img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 0 #0003);-webkit-user-drag:none}
+.art-knob{position:absolute;inset:0;width:100%;height:100%}
+.art-cut i{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.cut-shadow{background:#d6cab6;transform:translate(-1.2%,-2.2%)}
+.cut-recess{background:var(--recess)}
+.cut-rim{background:#fff;transform:translateY(1%) scale(1.1)}
+.cut-lip{background:#e3d9c8;transform:scale(1.1)}
+.cut-deep{background:linear-gradient(#05080d,#1a2433 55%,#34445a);transform:scale(1.05)}
+.ib-art{display:block;width:38px;height:38px}
+.ib-art svg{width:100%;height:100%;overflow:visible}
+
 /* ---- puzzle ---- */
 .pz-board{background:var(--surface);border-radius:var(--r-xl);padding:clamp(16px,4vw,32px);box-shadow:var(--lift);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,24px)}
 .pz-hole{aspect-ratio:1;display:grid;place-items:center;position:relative}
@@ -70,7 +83,8 @@ svg{-webkit-user-drag:none}
 @media(max-width:520px){.nb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nb{position:relative;border:0;background:var(--surface);border-radius:var(--r-xl);padding:10px 10px 16px;display:flex;flex-direction:column;align-items:center;box-shadow:var(--lift);transition:transform .1s}
 .nb:active{transform:translateY(5px);box-shadow:var(--press)}
-.nb svg{width:78%;aspect-ratio:1;overflow:visible}
+.nb-art{display:block;width:78%;aspect-ratio:1}
+.nb-art svg{width:100%;height:100%;overflow:visible}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:24px;margin-top:4px}
 .dots i{width:clamp(14px,3.2vw,22px);aspect-ratio:1;border-radius:50%;background:var(--recess);transition:background .15s,transform .15s}
 .dots i.on{transform:scale(1.25)}

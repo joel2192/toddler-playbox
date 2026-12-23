@@ -1,24 +1,34 @@
-/* numbers.js — 數字按按看: tap a number to hear your own recording of it. */
+/* numbers.js — 數字按按看: tap a card to hear its recording; dots light up to count.
+   Items come from content/games.json ("numbers"); each item's "count" sets the dots. */
 (function () {
-  const K = window.Kid, D = K.draw, A = K.audio, U = K.ui;
+  const K = window.Kid, ART = K.art, A = K.audio, U = K.ui;
 
   K.games.numbers = {
-    label: '數字按按看',
-    tile: () => D.svg(D.nest(D.solid(D.NUMBERS[0]), 0, 26, 38) + D.nest(D.solid(D.NUMBERS[1]), 31, 26, 38) + D.nest(D.solid(D.NUMBERS[2]), 62, 26, 38)),
+    tile() {
+      const C = K.content.theme.colors, v = ART.vec;
+      return ART.svg(
+        ART.nest(v.solid({ text: '1' }, C.red.hex), 0, 26, 38) +
+        ART.nest(v.solid({ text: '2' }, C.orange.hex), 31, 26, 38) +
+        ART.nest(v.solid({ text: '3' }, C.yellow.hex), 62, 26, 38)
+      );
+    },
 
     mount(view) {
-      view.innerHTML = `<div class="nb-grid">${D.NUMBERS.map(s => `<button class="nb" data-n="${s.ch}" aria-label="${s.ch}">${D.svg(D.solid(s))}<span class="dots">${'<i></i>'.repeat(+s.ch)}</span></button>`).join('')}</div>`;
+      const items = K.assets.items(K.content.games.numbers.items);
+      view.innerHTML = `<div class="nb-grid">${items.map(s =>
+        `<button class="nb" data-id="${s.id}" aria-label="${ART.esc(s.label.zh)}"><span class="nb-art">${ART.piece(s)}</span><span class="dots">${'<i></i>'.repeat(s.count || 0)}</span></button>`
+      ).join('')}</div>`;
       const grid = view.firstElementChild;
       let timers = [], fast = null;
 
       function go(b) {
-        const s = D.NUMBERS[b.dataset.n - 1];
-        A.play(s.rec);
+        const s = K.assets.item(b.dataset.id);
+        if (s.sound) A.play(s.sound); else A.say([[s.label.zh, 'zh-TW']]);
         timers.forEach(clearTimeout); timers = [];
         grid.querySelectorAll('.nb').forEach(x => { x.classList.remove('go'); x.querySelectorAll('i').forEach(i => { i.classList.remove('on'); i.style.background = ''; }); });
-        void b.offsetWidth; b.classList.add('go'); U.sparks(b, s.c);
+        void b.offsetWidth; b.classList.add('go'); U.sparks(b, s.color.hex);
         const dots = [...b.querySelectorAll('i')];
-        dots.forEach((x, i) => timers.push(setTimeout(() => { x.classList.add('on'); x.style.background = s.c; }, 700 + i * 380)));
+        dots.forEach((x, i) => timers.push(setTimeout(() => { x.classList.add('on'); x.style.background = s.color.hex; }, 700 + i * 380)));
         timers.push(setTimeout(() => { b.classList.remove('go'); dots.forEach(x => { x.classList.remove('on'); x.style.background = ''; }); }, 700 + dots.length * 380 + 1600));
       }
       // Once sound is on, react on touch-down for speed; otherwise wait for the click (which iPad allows to start sound).

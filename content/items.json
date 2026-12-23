@@ -1,0 +1,22 @@
+[
+  { "id": "circle", "label": { "zh": "圓形",   "en": "circle" },   "color": "red",    "art": { "type": "shape", "shape": "circle" } },
+  { "id": "square", "label": { "zh": "正方形", "en": "square" },   "color": "blue",   "art": { "type": "shape", "shape": "square" } },
+  { "id": "tri",    "label": { "zh": "三角形", "en": "triangle" }, "color": "yellow", "art": { "type": "shape", "shape": "tri" } },
+  { "id": "star",   "label": { "zh": "星星",   "en": "star" },     "color": "green",  "art": { "type": "shape", "shape": "star" } },
+  { "id": "heart",  "label": { "zh": "愛心",   "en": "heart" },    "color": "pink",   "art": { "type": "shape", "shape": "heart" } },
+  { "id": "hex",    "label": { "zh": "六邊形", "en": "hexagon" },  "color": "purple", "art": { "type": "shape", "shape": "hex" } },
+
+  { "id": "LA", "label": { "zh": "A", "en": "A" }, "color": "red",    "art": { "type": "glyph", "text": "A" } },
+  { "id": "LB", "label": { "zh": "B", "en": "B" }, "color": "orange", "art": { "type": "glyph", "text": "B" } },
+  { "id": "LC", "label": { "zh": "C", "en": "C" }, "color": "yellow", "art": { "type": "glyph", "text": "C" } },
+  { "id": "LD", "label": { "zh": "D", "en": "D" }, "color": "green",  "art": { "type": "glyph", "text": "D" } },
+  { "id": "LE", "label": { "zh": "E", "en": "E" }, "color": "blue",   "art": { "type": "glyph", "text": "E" } },
+  { "id": "LF", "label": { "zh": "F", "en": "F" }, "color": "purple", "art": { "type": "glyph", "text": "F" } },
+
+  { "id": "n1", "label": { "zh": "一", "en": "one" },   "count": 1, "color": "red",    "sound": "rec1", "art": { "type": "glyph", "text": "1" } },
+  { "id": "n2", "label": { "zh": "二", "en": "two" },   "count": 2, "color": "orange", "sound": "rec2", "art": { "type": "glyph", "text": "2" } },
+  { "id": "n3", "label": { "zh": "三", "en": "three" }, "count": 3, "color": "yellow", "sound": "rec3", "art": { "type": "glyph", "text": "3" } },
+  { "id": "n4", "label": { "zh": "四", "en": "four" },  "count": 4, "color": "green",  "sound": "rec4", "art": { "type": "glyph", "text": "4" } },
+  { "id": "n5", "label": { "zh": "五", "en": "five" },  "count": 5, "color": "blue",   "sound": "rec5", "art": { "type": "glyph", "text": "5" } },
+  { "id": "n6", "label": { "zh": "六", "en": "six" },   "count": 6, "color": "purple", "sound": "rec6", "art": { "type": "glyph", "text": "6" } }
+]

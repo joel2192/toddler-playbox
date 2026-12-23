@@ -52,7 +52,7 @@
   function win(o = {}) {
     $('next').hidden = !o.next;
     $('win').classList.add('on');
-    confetti(o.colors || K.draw.SHAPES.map(s => s.c));
+    confetti(o.colors || Object.values(K.content.theme.colors).map(c => c.hex));
     return new Promise(res => { winDone = res; });
   }
   function hideWin() { $('win').classList.remove('on'); winDone = null; }

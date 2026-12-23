@@ -1,14 +1,10 @@
 /* app.js — the shell: start screen, home screen, switching games, saved state.
    The whole app is one page, so sound is switched on once with the start
-   button and stays on when moving between games. */
+   button and stays on when moving between games.
+   Content (items, sounds, game settings) is loaded from content/ first. */
 (function () {
   const K = window.Kid, A = K.audio, U = K.ui;
   const $ = id => document.getElementById(id);
-  const ORDER = ['puzzle', 'dropbox', 'numbers'];
-
-  // Recordings: add new ones here and drop the file into snd/.
-  ['1', '2', '3', '4', '5', '6'].forEach(n => A.load('rec' + n, `snd/rec${n}.mp3`));
-  A.load('great', 'snd/great.mp3');
 
   // Icons in the fixed parts of the page
   $('home').innerHTML = U.ICON.home(32);
@@ -31,7 +27,8 @@
     route = K.games[id] ? id : 'home';
     homeBtn.hidden = route === 'home';
     if (route === 'home') {
-      view.innerHTML = `<div class="home">${ORDER.map(g => `<button class="tile" data-go="${g}" aria-label="${K.games[g].label}">${K.games[g].tile()}</button>`).join('')}</div>`;
+      const G = K.content.games;
+      view.innerHTML = `<div class="home">${G.order.filter(g => K.games[g]).map(g => `<button class="tile" data-go="${g}" aria-label="${K.art.esc(G[g].label)}">${K.games[g].tile()}</button>`).join('')}</div>`;
     } else {
       cur = K.games[route].mount(view, { tools, again, restore: restore || null });
     }
@@ -46,6 +43,11 @@
   // Keep the current game and its progress if the page is reloaded by an update.
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ route, state: cur && cur.state ? cur.state() : null }));
-  const start = d => { d = d || {}; go(d.route || 'home', d.state); };
+  const start = d => {
+    d = d || {};
+    K.assets.load()
+      .then(() => go(d.route || 'home', d.state))
+      .catch(err => { console.error(err); view.innerHTML = '<p class="sr">內容載入失敗</p>'; });
+  };
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 })();

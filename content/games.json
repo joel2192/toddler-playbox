@@ -1,0 +1,28 @@
+{
+  "order": ["puzzle", "dropbox", "numbers"],
+
+  "puzzle": {
+    "label": "形狀拼板",
+    "defaultSet": "num",
+    "setOrder": ["shape", "abc", "num"],
+    "sets": {
+      "shape": { "label": "形狀", "feedback": "say-color-zh-en", "items": ["circle", "square", "tri", "star", "heart", "hex"] },
+      "abc":   { "label": "字母", "feedback": "say-en",          "items": ["LA", "LB", "LC", "LD", "LE", "LF"] },
+      "num":   { "label": "數字", "feedback": "sound",           "items": ["n1", "n2", "n3", "n4", "n5", "n6"] }
+    },
+    "knob": true,
+    "greatPauseMs": 1000
+  },
+
+  "dropbox": {
+    "label": "形狀投投盒",
+    "items": ["circle", "square", "tri", "star", "heart", "hex"],
+    "winDelayMs": 500,
+    "greatDelayMs": 600
+  },
+
+  "numbers": {
+    "label": "數字按按看",
+    "items": ["n1", "n2", "n3", "n4", "n5", "n6"]
+  }
+}
