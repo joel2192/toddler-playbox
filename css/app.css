@@ -78,6 +78,16 @@ svg{-webkit-user-drag:none}
 .db-hole.gulp svg{animation:gulp .5s ease}
 @keyframes gulp{40%{transform:scale(1.06)}}
 
+/* ---- colour sorting ---- */
+.cs-bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,28px);padding:8px clamp(4px,2vw,16px) 0}
+.cs-bin{position:relative;aspect-ratio:1/.95}
+.cs-bin>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cs-bin .bin-back{z-index:1}.cs-bin .bin-front{z-index:3;pointer-events:none}
+.cs-in{position:absolute;z-index:2;left:16%;right:16%;top:6%;height:34%;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:2px}
+.cs-mini{display:block;width:30%;aspect-ratio:1}
+.cs-mini svg,.cs-mini .art{width:100%;height:100%;overflow:visible}
+.cs-bin.hit{animation:pzpop .35s ease}
+
 /* ---- numbers ---- */
 .nb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,26px)}
 @media(max-width:520px){.nb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

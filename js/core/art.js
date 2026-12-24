@@ -3,6 +3,7 @@
      piece(item)  – the 3D block you drag (vector) or the picture (image)
      recess(item) – the shallow slot carved into a board (puzzle)
      hole(item)   – the deep see-through hole in a lid (drop box)
+     bin(hex)     – a coloured bucket that pieces are sorted into (colour game)
    An item's look comes from its "art" field in content/items.json:
      { "type": "shape", "shape": "circle" }   built-in vector shape
      { "type": "glyph", "text": "3" }         a letter or number
@@ -98,6 +99,22 @@
     }
   };
 
+  // ---- colour bucket: back (inside) and front (body) are separate so pieces can sit between them ----
+  const bin = hex => {
+    const dk = shade(hex, 0.62), md = shade(hex, 0.8);
+    const back = svg(
+      `<ellipse cx="50" cy="26" rx="44" ry="14" fill="${dk}"/>` +
+      `<ellipse cx="50" cy="28" rx="38" ry="10" fill="${shade(hex, 0.45)}"/>`,
+      'class="bin-back" preserveAspectRatio="none"');
+    const front = svg(
+      `<path d="M6 26 L14 84 Q16 94 30 94 H70 Q84 94 86 84 L94 26 Q94 40 50 40 Q6 40 6 26Z" fill="${md}" transform="translate(0 2)"/>` +
+      `<path d="M6 26 L14 84 Q16 92 30 92 H70 Q84 92 86 84 L94 26 Q94 40 50 40 Q6 40 6 26Z" fill="${hex}"/>` +
+      `<path d="M6 26 Q6 40 50 40 Q94 40 94 26 Q94 34 50 34 Q6 34 6 26Z" fill="#fff" opacity=".35"/>` +
+      `<path d="M22 50 L27 82" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/>`,
+      'class="bin-front" preserveAspectRatio="none"');
+    return { back, front };
+  };
+
   const isImg = item => item.art && item.art.type === 'image';
   const spec = item => (item.art.type === 'glyph' ? { text: item.art.text } : { shape: item.art.shape });
 
@@ -105,6 +122,7 @@
     piece: (item, o = {}) => (isImg(item) ? img.piece(item.art, o) : svg(vec.solid(spec(item), item.color.hex, o))),
     recess: item => (isImg(item) ? img.recess(item.art) : svg(vec.recess(spec(item)))),
     hole: item => (isImg(item) ? img.hole(item.art) : svg(vec.hole(spec(item)))),
+    bin,
     // for composing icons (home tiles) out of vector pieces
     vec, svg, nest, shade, esc
   };

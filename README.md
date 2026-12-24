@@ -4,6 +4,7 @@
 
 - 形狀拼板：把形狀、字母或數字放回木板的凹槽
 - 形狀投投盒：把形狀投進盒子的洞，會掉下去
+- 顏色分一分：把拼片放進同顏色的桶子
 - 數字按按看：按數字，播放家長錄的唸法
 
 ## 架構
@@ -32,7 +33,7 @@ js/core/
   audio.js            所有聲音
   touch.js            多指拖曳、防誤觸
   ui.js               結束畫面、紙片、火花、圖示
-js/games/             puzzle.js、dropbox.js、numbers.js
+js/games/             puzzle.js、dropbox.js、colors.js、numbers.js
 js/app.js             首頁、切換遊戲、記住進度
 tests/run.py          自動測試（含圖片拼片）
 ```
@@ -53,6 +54,8 @@ tests/run.py          自動測試（含圖片拼片）
 - **換顏色**：改 `content/theme.json`，或改拼片的 `"color"`。
 - **換錄音**：MP3 放 `snd/`，在 `content/sounds.json` 登記，拼片用 `"sound": "名稱"`。
 - **加拼片**：在 `items.json` 加一筆，再把 id 加進 `games.json` 對應的遊戲。
+- **顏色分一分的難度**：`games.json` 的 `colors`（幾個桶子、哪些顏色）和 `perColor`（每色幾塊）。
+- **顏色唸法換成錄音**：在 `theme.json` 的顏色加 `"sound": "錄音名稱"`，沒有就用語音合成。
 - **加遊戲**：見 CLAUDE.md。
 
 本機打開要用網頁伺服器（例如 `python3 -m http.server`），直接雙擊 index.html 會讀不到 content/。

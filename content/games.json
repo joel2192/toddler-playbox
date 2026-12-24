@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "numbers"],
+  "order": ["puzzle", "dropbox", "colors", "numbers"],
 
   "puzzle": {
     "label": "形狀拼板",
@@ -19,6 +19,14 @@
     "items": ["circle", "square", "tri", "star", "heart", "hex"],
     "winDelayMs": 500,
     "greatDelayMs": 600
+  },
+
+  "colors": {
+    "label": "顏色分一分",
+    "colors": ["red", "yellow", "blue"],
+    "shapes": ["circle", "square", "tri", "star", "heart", "hex"],
+    "perColor": 3,
+    "greatPauseMs": 1000
   },
 
   "numbers": {

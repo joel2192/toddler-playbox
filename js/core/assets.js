@@ -4,6 +4,7 @@
      Kid.content.theme   – content/theme.json
      Kid.assets.item(id) – one item, with item.color = { key, hex, zh, en }
      Kid.assets.items([ids])
+   Kid.assets.variant(id, colorKey) – the same item in another colour
    Sounds listed in content/sounds.json are registered with Kid.audio,
    and images used by items are preloaded. */
 (function () {
@@ -38,5 +39,17 @@
     return it;
   };
 
-  K.assets = { load, item, items: ids => ids.map(item) };
+  // The same item in another theme colour, e.g. variant('star', 'blue') -> id "star@blue".
+  // Used by games that need one shape in several colours (colour sorting).
+  function variant(id, colorKey) {
+    const vid = `${id}@${colorKey}`;
+    if (!byId[vid]) {
+      const base = item(id), c = K.content.theme.colors[colorKey];
+      if (!c) throw new Error(`Unknown colour "${colorKey}" in content/games.json`);
+      byId[vid] = Object.assign({}, base, { id: vid, base: id, color: Object.assign({ key: colorKey }, c) });
+    }
+    return byId[vid];
+  }
+
+  K.assets = { load, item, items: ids => ids.map(item), variant };
 })();

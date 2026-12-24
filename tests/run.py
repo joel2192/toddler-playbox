@@ -47,6 +47,20 @@ try:
     pg.wait_for_timeout(1500)
     print('dropbox win', pg.locator('#win.on').count(), 'next hidden', not pg.locator('#next').is_visible())
     pg.click('#replay'); pg.wait_for_timeout(300)
+    # colour sorting
+    pg.click('#home'); pg.wait_for_timeout(200); pg.click('[data-go=colors]'); pg.wait_for_timeout(300)
+    total=pg.locator('.tray .piece').count()
+    pc=pg.locator('.tray .piece').first; col=pc.get_attribute('data-id').split('@')[1]
+    drag(pg,pc,pg.locator(f'.cs-bin:not([data-color="{col}"])').first); pg.wait_for_timeout(400)
+    print('colors wrong bin rejected', pg.locator('.tray .piece').count()==total)
+    pg.screenshot(path='/tmp/a6a.png')
+    while pg.locator('.tray .piece:not([data-busy])').count():
+        pc=pg.locator('.tray .piece:not([data-busy])').first; col=pc.get_attribute('data-id').split('@')[1]
+        drag(pg,pc,pg.locator(f'.cs-bin[data-color="{col}"]')); pg.wait_for_timeout(600)
+    pg.wait_for_timeout(600)
+    print('colors win', pg.locator('#win.on').count(), 'all in bins', pg.locator('.cs-mini').count()==total)
+    pg.screenshot(path='/tmp/a6.png')
+    pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
     # numbers
     pg.click('#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
     for n in (0, 2, 5): pg.locator('.nb').nth(n).click(); pg.wait_for_timeout(300)
