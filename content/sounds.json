@@ -5,5 +5,11 @@
   "rec4": "snd/rec4.mp3",
   "rec5": "snd/rec5.mp3",
   "rec6": "snd/rec6.mp3",
-  "great": "snd/great.mp3"
+  "great": "snd/great.mp3",
+  "cat": "snd/cat.mp3",
+  "cow": "snd/cow.mp3",
+  "dog": "snd/dog.mp3",
+  "duck": "snd/duck.mp3",
+  "pig": "snd/pig.mp3",
+  "sheep": "snd/sheep.mp3"
 }
