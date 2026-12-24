@@ -6,12 +6,12 @@
   { "id": "heart",  "label": { "zh": "愛心",   "en": "heart" },    "color": "pink",   "art": { "type": "shape", "shape": "heart" } },
   { "id": "hex",    "label": { "zh": "六邊形", "en": "hexagon" },  "color": "purple", "art": { "type": "shape", "shape": "hex" } },
 
-  { "id": "LA", "label": { "zh": "A", "en": "A" }, "color": "red",    "art": { "type": "glyph", "text": "A" } },
-  { "id": "LB", "label": { "zh": "B", "en": "B" }, "color": "orange", "art": { "type": "glyph", "text": "B" } },
-  { "id": "LC", "label": { "zh": "C", "en": "C" }, "color": "yellow", "art": { "type": "glyph", "text": "C" } },
-  { "id": "LD", "label": { "zh": "D", "en": "D" }, "color": "green",  "art": { "type": "glyph", "text": "D" } },
-  { "id": "LE", "label": { "zh": "E", "en": "E" }, "color": "blue",   "art": { "type": "glyph", "text": "E" } },
-  { "id": "LF", "label": { "zh": "F", "en": "F" }, "color": "purple", "art": { "type": "glyph", "text": "F" } },
+  { "id": "LA", "label": { "zh": "A", "en": "A", "say": "ay" }, "color": "red",    "art": { "type": "glyph", "text": "A" } },
+  { "id": "LB", "label": { "zh": "B", "en": "B", "say": "bee" }, "color": "orange", "art": { "type": "glyph", "text": "B" } },
+  { "id": "LC", "label": { "zh": "C", "en": "C", "say": "see" }, "color": "yellow", "art": { "type": "glyph", "text": "C" } },
+  { "id": "LD", "label": { "zh": "D", "en": "D", "say": "dee" }, "color": "green",  "art": { "type": "glyph", "text": "D" } },
+  { "id": "LE", "label": { "zh": "E", "en": "E", "say": "ee" }, "color": "blue",   "art": { "type": "glyph", "text": "E" } },
+  { "id": "LF", "label": { "zh": "F", "en": "F", "say": "eff" }, "color": "purple", "art": { "type": "glyph", "text": "F" } },
 
   { "id": "n1", "label": { "zh": "一", "en": "one" },   "count": 1, "color": "red",    "sound": "rec1", "art": { "type": "glyph", "text": "1" } },
   { "id": "n2", "label": { "zh": "二", "en": "two" },   "count": 2, "color": "orange", "sound": "rec2", "art": { "type": "glyph", "text": "2" } },

@@ -47,7 +47,10 @@
       function feedback(s) {
         switch (cfg.sets[st.mode].feedback) {
           case 'sound': return s.sound ? A.play(s.sound) : A.say([[s.label.zh, 'zh-TW']]);
-          case 'say-en': return A.say([[s.label.en, 'en-US']]);
+          // label.say is how speech should read it (e.g. "bee" for B, so it doesn't say "capital B")
+          case 'say-en': return A.say([[s.label.say || s.label.en, 'en-US']]);
+          case 'say-zh': return A.say([[s.label.zh, 'zh-TW']]);
+          case 'say-zh-en': return A.say([[s.label.zh, 'zh-TW'], [s.label.say || s.label.en, 'en-US']]);
           default: return A.say([[label(s), 'zh-TW'], [`${s.color.en} ${s.label.en}`, 'en-US']]);
         }
       }
