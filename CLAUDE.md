@@ -37,6 +37,11 @@
 - 檔名全小寫；CSS 類別依遊戲加前綴（pz- 拼板、db- 投投盒、nb- 數字頁、art- 外觀）。
 - 從 content 或外部來的文字放進 HTML 前要用 Kid.art.esc() 跳脫。
 
+## 修改內容檔（content/*.json）
+- 用 JSON 解析後照路徑改（例如 `games["numbers"]["items"]`），不要用「找字串再取代」，因為同一段文字可能出現在好幾個地方。
+- 改完先看 `git diff`，確認只改到預期的那幾行，再跑測試。
+- 測試開頭的內容檢查（每塊拼板最多 6 塊、所有 id 都存在）沒過就先修內容。
+
 ## Git
 - 一個 commit 只做一件事。訊息格式「類型: 中文說明」，類型：
   feat 新功能、fix 修 bug、style 外觀、refactor 整理程式、asset 錄音圖片、docs 文件、test 測試、chore 其他。
