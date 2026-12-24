@@ -18,5 +18,8 @@
   { "id": "n3", "label": { "zh": "三", "en": "three" }, "count": 3, "color": "yellow", "sound": "rec3", "art": { "type": "glyph", "text": "3" } },
   { "id": "n4", "label": { "zh": "四", "en": "four" },  "count": 4, "color": "green",  "sound": "rec4", "art": { "type": "glyph", "text": "4" } },
   { "id": "n5", "label": { "zh": "五", "en": "five" },  "count": 5, "color": "blue",   "sound": "rec5", "art": { "type": "glyph", "text": "5" } },
-  { "id": "n6", "label": { "zh": "六", "en": "six" },   "count": 6, "color": "purple", "sound": "rec6", "art": { "type": "glyph", "text": "6" } }
+  { "id": "n6", "label": { "zh": "六", "en": "six" },   "count": 6, "color": "purple", "sound": "rec6", "art": { "type": "glyph", "text": "6" } },
+  { "id": "n7", "label": { "zh": "七", "en": "seven" }, "count": 7, "color": "pink",                   "art": { "type": "glyph", "text": "7" } },
+  { "id": "n8", "label": { "zh": "八", "en": "eight" }, "count": 8, "color": "green",                  "art": { "type": "glyph", "text": "8" } },
+  { "id": "n9", "label": { "zh": "九", "en": "nine" },  "count": 9, "color": "blue",                   "art": { "type": "glyph", "text": "9" } }
 ]
