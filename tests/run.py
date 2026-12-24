@@ -12,6 +12,21 @@ def drag(pg, piece, target):
     a=piece.bounding_box(); h=target.bounding_box()
     pg.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2); pg.mouse.down()
     pg.mouse.move(h['x']+h['width']/2,h['y']+h['height']/2,steps=6); pg.mouse.up()
+# ---- content check: catches content edits that land in the wrong place ----
+import json
+J = lambda f: json.load(open(os.path.join(ROOT, 'content', f), encoding='utf-8'))
+items = {i['id'] for i in J('items.json')}; games = J('games.json'); sounds = J('sounds.json')
+problems = []
+for k, st in games['puzzle']['sets'].items():
+    if len(st['items']) > 6: problems.append(f'puzzle board {k} has {len(st["items"])} pieces (max 6)')
+    problems += [f'puzzle {k}: unknown item {i}' for i in st['items'] if i not in items]
+problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers') for i in games[g]['items'] if i not in items]
+problems += [f'stack: unknown item {i}' for i in games['stack'].get('say', []) if i not in items]
+problems += [f'stack: missing picture {c[k]}' for c in games['stack']['cups'] for k in ('up', 'down') if k in c and not os.path.exists(os.path.join(ROOT, c[k]))]
+problems += [f'order: no settings for {g}' for g in games['order'] if g not in games]
+print('content ok', not problems, problems)
+if problems: sys.exit(1)
+
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
@@ -31,7 +46,8 @@ try:
     pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
     for mode in ['num','abc','shape']:
         hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200); pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(300)
-        while pg.locator('.tray .piece').count():
+        for _ in range(12):   # never loop forever if a drop stops working
+            if not pg.locator('.tray .piece').count(): break
             pc=pg.locator('.tray .piece').first; pid=pc.get_attribute('data-id')
             drag(pg,pc,pg.locator(f'.pz-hole[data-id="{pid}"]')); pg.wait_for_timeout(250)
         pg.wait_for_timeout(400)
