@@ -3,15 +3,6 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8765','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
-def pick(pg, sel):
-    # hold the top-right switch button until the picker opens, then choose
-    bb = pg.locator('#menu').bounding_box()
-    pg.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); pg.mouse.down()
-    pg.wait_for_selector('#pick.on', timeout=3000); pg.mouse.up()
-    pg.click(f'#pick {sel}'); pg.wait_for_timeout(150)   # first tap only marks it
-    assert pg.locator('#pick.on').count() == 1
-    pg.click(f'#pick {sel}'); pg.wait_for_timeout(300)   # second tap confirms
-
 def hold(pg, sel, ms=1200):
     bb = pg.locator(sel).bounding_box()
     pg.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); pg.mouse.down()
@@ -35,9 +26,11 @@ try:
     pg.click('#gob'); pg.wait_for_timeout(800)
     pg.screenshot(path='/tmp/a1.png')
     # puzzle
-    pg.click('[data-go=puzzle]'); pg.wait_for_timeout(300)
+    pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200)
+    print('second level shows boards', pg.locator('.choice').count()==3)
+    pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
     for mode in ['num','abc','shape']:
-        if mode!='num': pick(pg, f'[data-mode={mode}]')
+        hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200); pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(300)
         while pg.locator('.tray .piece').count():
             pc=pg.locator('.tray .piece').first; pid=pc.get_attribute('data-id')
             drag(pg,pc,pg.locator(f'.pz-hole[data-id="{pid}"]')); pg.wait_for_timeout(250)
@@ -52,13 +45,9 @@ try:
     drag(pg,pc,wrong); pg.wait_for_timeout(400)
     print('after wrong, tray count', pg.locator('.tray .piece').count())
     pg.screenshot(path='/tmp/a3.png')
-    # switch button: a quick tap does nothing; holding opens the picker, which can change the game
-    pg.click('#menu'); pg.wait_for_timeout(300)
-    print('tap does not open picker', pg.locator('#pick.on').count()==0)
+    # home needs holding: a quick tap stays in the game
     pg.click('#home'); pg.wait_for_timeout(300)
     print('tap on home stays', pg.locator('.pz-board').count()==1)
-    pick(pg, '[data-go=numbers]')
-    print('picker switches game', pg.locator('.nb').count()==6 and pg.locator('#pick.on').count()==0)
     # dropbox
     hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=dropbox]'); pg.wait_for_timeout(300)
     pg.screenshot(path='/tmp/a4.png')
@@ -114,7 +103,7 @@ try:
     pg.screenshot(path='/tmp/img-dropbox.png')
     pc=pg.locator('.piece[data-id=circle]'); drag(pg,pc,pg.locator('.db-hole[data-id=circle]')); pg.wait_for_timeout(900)
     print('image piece dropped', pg.locator('.piece[data-id=circle]').count()==0)
-    hold(pg, '#home'); pg.click('[data-go=puzzle]'); pick(pg, '[data-mode=shape]'); pg.wait_for_timeout(200)
+    hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.click('[data-mode=shape]'); pg.wait_for_timeout(300)
     print('image recess', pg.locator('.pz-hole[data-id=circle] .art-cut').count())
     pg.screenshot(path='/tmp/img-puzzle.png')
     print('errors', errs)
@@ -129,7 +118,7 @@ try:
     # Record whether the page blocked each touch (window listeners run after the app's document listeners).
     pg.add_init_script("""window.__blocked={};['touchstart','touchmove'].forEach(t=>addEventListener(t,e=>{window.__blocked[t]=e.defaultPrevented;if(e.touches.length>1)window.__blocked[t+'2']=e.defaultPrevented},{passive:true}))""")
     pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(400)
-    pg.click('[data-go=puzzle]'); pg.wait_for_timeout(400)
+    pg.click('[data-go="choose:puzzle"]'); pg.click('[data-mode=num]'); pg.wait_for_timeout(400)
     cdp=ctx.new_cdp_session(pg)
     def touch(kind, pts):
         cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':x,'y':y,'id':i} for i,(x,y) in enumerate(pts)]})

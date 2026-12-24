@@ -14,6 +14,15 @@
       );
     },
 
+    // Second level on the home screen: one choice per board, shown by its first three pieces.
+    choices() {
+      const cfg = K.content.games.puzzle;
+      return cfg.setOrder.map(k => ({
+        id: k, label: cfg.sets[k].label || k,
+        icon: cfg.sets[k].items.slice(0, 3).map(id => `<span>${ART.piece(K.assets.item(id))}</span>`).join('')
+      }));
+    },
+
     mount(view, api) {
       const cfg = K.content.games.puzzle;
       const setItems = key => K.assets.items(cfg.sets[key].items);
@@ -23,8 +32,6 @@
       const board = view.querySelector('.pz-board'), tray = view.querySelector('.tray');
       let st = null;
 
-      // Boards (sets) are switched from the shell's picker (top-right button); see modes() below.
-      const order = cfg.setOrder;
 
       const label = s => `${s.color.zh}的${s.label.zh}`;
       const pieceHTML = (s, attrs = '') => `<div class="piece" ${attrs} role="img" aria-label="${ART.esc(label(s))}">${ART.piece(s, knob)}</div>`;
@@ -82,17 +89,11 @@
 
       const saved = api.restore;
       if (saved && cfg.sets[saved.mode] && saved.holes && saved.placed && saved.placed.length < saved.holes.length) { st = saved; render(); }
-      else newGame(cfg.defaultSet);
+      else newGame(cfg.sets[api.mode] ? api.mode : cfg.defaultSet);
 
       return {
         restart: () => newGame(st.mode),
         state: () => st,
-        // For the picker: each board is shown as a mini board with its first three pieces.
-        modes: () => order.map(k => {
-          const three = cfg.sets[k].items.slice(0, 3).map(id => `<span>${ART.piece(K.assets.item(id))}</span>`).join('');
-          return { id: k, label: cfg.sets[k].label || k, on: k === st.mode, icon: three };
-        }),
-        setMode: k => { if (cfg.sets[k]) newGame(k); },
         unmount() { stopDrag(); }
       };
     }
