@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "shadow", "numbers"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "shadow", "numbers", "animals"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000,
 
@@ -30,6 +30,10 @@
     "items": ["cow", "pig", "dog", "cat", "duck", "sheep"],
     "perRound": 3,
     "greatPauseMs": 1000
+  },
+  "animals": {
+    "label": "動物按按看",
+    "items": ["cow", "pig", "dog", "cat", "duck", "sheep"]
   },
   "stack": {
     "label": "疊杯子",

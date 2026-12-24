@@ -20,7 +20,7 @@ problems = []
 for k, st in games['puzzle']['sets'].items():
     if len(st['items']) > 6: problems.append(f'puzzle board {k} has {len(st["items"])} pieces (max 6)')
     problems += [f'puzzle {k}: unknown item {i}' for i in st['items'] if i not in items]
-problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers', 'shadow') for i in games[g]['items'] if i not in items]
+problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers', 'shadow', 'animals') for i in games[g]['items'] if i not in items]
 problems += [f'stack: unknown item {i}' for i in games['stack'].get('say', []) if i not in items]
 problems += [f'stack: missing picture {c[k]}' for c in games['stack']['cups'] for k in ('up', 'down') if k in c and not os.path.exists(os.path.join(ROOT, c[k]))]
 problems += [f'order: no settings for {g}' for g in games['order'] if g not in games]
@@ -109,6 +109,10 @@ try:
     pg.wait_for_timeout(400)
     print('shadow win', pg.locator('#win.on').count())
     pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
+    # animal tapping: six animals, tapping one says its name
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=animals]'); pg.wait_for_timeout(300)
+    pg.evaluate('window.__log=[]'); pg.click('.at[data-id=cow]'); pg.wait_for_timeout(400)
+    print('animals 6', pg.locator('.at').count()==6, 'cow says 牛', 'say:牛' in pg.evaluate('window.__log'))
     hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
     print('numbers 1-9', pg.locator('.nb').count()==9)
     for n in (0, 2, 5, 8): pg.locator('.nb').nth(n).click(); pg.wait_for_timeout(300)
