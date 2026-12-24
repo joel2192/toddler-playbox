@@ -90,14 +90,15 @@ svg{-webkit-user-drag:none}
 /* ---- cup stacking ---- */
 .sk-stage{position:relative;container-type:inline-size;aspect-ratio:1/.92;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--lift);overflow:hidden}
 .sk-cup{position:absolute;left:50%;translate:-50% 0}
-.sk-cup svg{display:block;width:100%;height:auto;overflow:visible}
-.sk-cup.ghost{opacity:.8}
+.sk-cup svg,.sk-cup .art-cup{display:block;width:100%;height:auto;overflow:visible}
+.art-cup{aspect-ratio:120/110;-webkit-user-drag:none;pointer-events:none}
+.sk-cup.ghost{opacity:.9}
 .sk-cup.land{animation:skland .38s ease-out}
 @keyframes skland{0%{transform:translateY(-14cqw) scaleY(-1)}45%{transform:translateY(-6cqw) scaleY(1)}75%{transform:translateY(.6cqw)}100%{transform:none}}
 .tray.sk-tray{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
 .sk-tray .slot{display:flex;align-items:flex-end;justify-content:center}
 .sk-tray .piece{width:calc(var(--s) * 100%);height:auto}
-.sk-tray .piece svg{height:auto;display:block}
+.sk-tray .piece svg,.sk-tray .piece .art-cup{width:100%;height:auto;display:block}
 /* ---- colour sorting ---- */
 .cs-bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,28px);padding:8px clamp(4px,2vw,16px) 0}
 .cs-bin{position:relative;aspect-ratio:1/.95}

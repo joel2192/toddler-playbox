@@ -24,7 +24,12 @@
 
   "stack": {
     "label": "疊杯子",
-    "colors": ["blue", "green", "yellow", "red"],
+    "cups": [
+      { "color": "blue",   "up": "img/cups/blue-elephant-upright.svg", "down": "img/cups/blue-elephant-down.svg" },
+      { "color": "green",  "up": "img/cups/green-frog-upright.svg",    "down": "img/cups/green-frog-down.svg" },
+      { "color": "yellow", "up": "img/cups/yellow-chick-upright.svg",  "down": "img/cups/yellow-chick-down.svg" },
+      { "color": "red",    "up": "img/cups/red-ladybug-upright.svg",   "down": "img/cups/red-ladybug-down.svg" }
+    ],
     "shrink": 0.76,
     "sounds": ["rec1", "rec2", "rec3", "rec4"],
     "greatPauseMs": 1000

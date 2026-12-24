@@ -119,7 +119,8 @@
 
   // ---- stacking cup: a rounded (convex) cup in a 120 x 110 box ----
   // o.down: upside down (mouth at the bottom, closed base on top), as it sits in a tower.
-  // o.ghost: flat outline-coloured cup that marks where the next cup goes.
+  // o.ghost: a flat, pale cup that marks where the next cup goes (pale version of hex, if given).
+  // o.src: use this picture instead (it must use the same 120 x 110 box and geometry).
   // CUP tells games where the mouth and base centres are, so cups can be stacked exactly.
   const CUP = { w: 120, h: 110, R: 56, B: 44, H: 66, E: 0.28 };
   CUP.mouthDown = CUP.B * CUP.E + 4 + CUP.H;   // y of the mouth centre when upside down
@@ -127,9 +128,11 @@
   const tint = (h, f) => '#' + [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(v + (255 - v) * f).toString(16).padStart(2, '0'); }).join('');
   let cupN = 0;
   const cup = (hex, o = {}) => {
+    if (o.src) return `<img class="art-cup" src="${esc(o.src)}" alt="" draggable="false">`;
     const { R, B, H, E } = CUP, cx = 60, id = 'cup' + (++cupN);
     const ghost = !!o.ghost;
-    const body = ghost ? '#e3d9c8' : `url(#${id}b)`;
+    const gBody = hex ? tint(hex, 0.6) : '#e3d9c8', gTop = hex ? tint(hex, 0.78) : '#ece5d9';
+    const body = ghost ? gBody : `url(#${id}b)`;
     const defs = ghost ? '' :
       `<defs><linearGradient id="${id}b" x1="0" x2="1"><stop offset="0" stop-color="${shade(hex, 0.78)}"/>` +
       `<stop offset=".3" stop-color="${tint(hex, 0.18)}"/><stop offset=".55" stop-color="${hex}"/>` +
@@ -143,7 +146,7 @@
       g = `<path d="M${cx - B},${ty} C${cx - B * 1.28},${ty + H * 0.06} ${cx - R * 1.06},${ty + H * 0.55} ${cx - R},${by}` +
         ` A${R},${R * E} 0 0 0 ${cx + R},${by} C${cx + R * 1.06},${ty + H * 0.55} ${cx + B * 1.28},${ty + H * 0.06} ${cx + B},${ty} Z" fill="${body}"/>` +
         (ghost ? '' : `<path d="M${cx - R},${by} A${R},${R * E} 0 0 0 ${cx + R},${by}" stroke="${shade(hex, 0.72)}" stroke-width="5" fill="none"/>`) +
-        `<ellipse cx="${cx}" cy="${ty}" rx="${B}" ry="${B * E}" fill="${ghost ? '#ece5d9' : tint(hex, 0.25)}"/>` +
+        `<ellipse cx="${cx}" cy="${ty}" rx="${B}" ry="${B * E}" fill="${ghost ? gTop : tint(hex, 0.25)}"/>` +
         (ghost ? '' : `<ellipse cx="${cx}" cy="${ty}" rx="${B * 0.7}" ry="${B * 0.7 * E}" fill="none" stroke="${shade(hex, 0.9)}" stroke-width="2.5"/>`) +
         shine(`M${cx - B * 0.9},${ty + H * 0.22} Q${cx - R * 0.82},${ty + H * 0.5} ${cx - R * 0.8},${by - H * 0.16}`, 5);
     } else {
@@ -151,7 +154,7 @@
       g = `<ellipse cx="${cx}" cy="${by + 4}" rx="${B * 1.08}" ry="${B * E * 1.1}" fill="#000" opacity=".1"/>` +
         `<path d="M${cx - R},${ty} C${cx - R * 1.06},${ty + H * 0.45} ${cx - B * 1.28},${by - H * 0.06} ${cx - B},${by}` +
         ` A${B},${B * E} 0 0 0 ${cx + B},${by} C${cx + B * 1.28},${by - H * 0.06} ${cx + R * 1.06},${ty + H * 0.45} ${cx + R},${ty} Z" fill="${body}"/>` +
-        `<ellipse cx="${cx}" cy="${ty}" rx="${R}" ry="${R * E}" fill="${ghost ? '#ece5d9' : tint(hex, 0.22)}"/>` +
+        `<ellipse cx="${cx}" cy="${ty}" rx="${R}" ry="${R * E}" fill="${ghost ? gTop : tint(hex, 0.22)}"/>` +
         (ghost ? '' : `<ellipse cx="${cx}" cy="${ty + 1}" rx="${R - 6}" ry="${(R - 6) * E}" fill="url(#${id}i)"/>`) +
         shine(`M${cx - R * 0.66},${ty + H * 0.3} Q${cx - R * 0.74},${ty + H * 0.6} ${cx - B * 0.82},${by - H * 0.12}`, 5);
     }
