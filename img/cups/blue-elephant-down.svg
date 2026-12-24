@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="660" viewBox="0 0 120 110" aria-hidden="true" overflow="visible"><defs><linearGradient id="cup2b" x1="0" x2="1"><stop offset="0" stop-color="#3c7fc7"/><stop offset=".3" stop-color="#6db4ff"/><stop offset=".55" stop-color="#4da3ff"/><stop offset="1" stop-color="#3b7cc2"/></linearGradient><linearGradient id="cup2i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5a8c"/><stop offset="1" stop-color="#3e82cc"/></linearGradient></defs><path d="M16,16.32 C3.6799999999999997,20.28 0.6400000000000006,52.620000000000005 4,82.32 A56,15.680000000000001 0 0 0 116,82.32 C119.36,52.620000000000005 116.32,20.28 104,16.32 Z" fill="url(#cup2b)"/><path d="M4,82.32 A56,15.680000000000001 0 0 0 116,82.32" stroke="#3775b8" stroke-width="5" fill="none"/><ellipse cx="60" cy="16.32" rx="44" ry="12.32" fill="#7abaff"/><ellipse cx="60" cy="16.32" rx="30.799999999999997" ry="8.624" fill="none" stroke="#4593e6" stroke-width="2.5"/><path d="M20.4,30.84 Q14.080000000000005,49.32 15.199999999999996,71.75999999999999" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" fill="none"/><g transform="translate(30 33) scale(.625)"><g transform="translate(-42 -48)">
+  <ellipse cx="65" cy="80" rx="17" ry="23" fill="#cce8ff"/>
+  <ellipse cx="115" cy="80" rx="17" ry="23" fill="#cce8ff"/>
+  <circle cx="90" cy="78" r="25" fill="#a5d4ff"/>
+  <path d="M82 85 L82 103 Q82 118 96 107" fill="none" stroke="#a5d4ff" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="80" cy="75" r="3.5" fill="#10223a"/>
+  <circle cx="100" cy="75" r="3.5" fill="#10223a"/>
+</g></g></svg>
