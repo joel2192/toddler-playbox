@@ -6,11 +6,13 @@
   "puzzle": {
     "label": "形狀拼板",
     "defaultSet": "num",
-    "setOrder": ["shape", "abc", "num"],
+    "setOrder": ["shape", "abc", "num", "animal", "fruit"],
     "sets": {
       "shape": { "label": "形狀", "feedback": "say-zh", "items": ["circle", "square", "tri", "star", "heart", "hex"] },
       "abc":   { "label": "字母", "feedback": "say-en",          "items": ["LA", "LB", "LC", "LD", "LE", "LF"] },
-      "num":   { "label": "數字", "feedback": "sound",           "items": ["n1", "n2", "n3", "n4", "n5", "n6"] }
+      "num":   { "label": "數字", "feedback": "sound",           "items": ["n1", "n2", "n3", "n4", "n5", "n6"] },
+      "animal": { "label": "動物", "feedback": "say-zh",          "items": ["cow", "pig", "dog", "cat", "duck", "sheep"] },
+      "fruit":  { "label": "水果", "feedback": "say-zh",          "items": ["apple", "banana", "grapes", "orange", "strawberry", "watermelon"] }
     },
     "knob": false,
     "greatPauseMs": 1000

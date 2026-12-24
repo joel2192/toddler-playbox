@@ -21,5 +21,17 @@
   { "id": "n6", "label": { "zh": "六", "en": "six" },   "count": 6, "color": "purple", "sound": "rec6", "art": { "type": "glyph", "text": "6" } },
   { "id": "n7", "label": { "zh": "七", "en": "seven" }, "count": 7, "color": "pink",                   "art": { "type": "glyph", "text": "7" } },
   { "id": "n8", "label": { "zh": "八", "en": "eight" }, "count": 8, "color": "green",                  "art": { "type": "glyph", "text": "8" } },
-  { "id": "n9", "label": { "zh": "九", "en": "nine" },  "count": 9, "color": "blue",                   "art": { "type": "glyph", "text": "9" } }
+  { "id": "n9", "label": { "zh": "九", "en": "nine" },  "count": 9, "color": "blue",                   "art": { "type": "glyph", "text": "9" } },
+  { "id": "cow", "label": { "zh": "牛", "en": "cow" }, "color": "pink", "art": { "type": "image", "src": "img/animals/cow.png" } },
+  { "id": "pig", "label": { "zh": "豬", "en": "pig" }, "color": "pink", "art": { "type": "image", "src": "img/animals/pig.png" } },
+  { "id": "dog", "label": { "zh": "狗", "en": "dog" }, "color": "orange", "art": { "type": "image", "src": "img/animals/dog.png" } },
+  { "id": "cat", "label": { "zh": "貓", "en": "cat" }, "color": "orange", "art": { "type": "image", "src": "img/animals/cat.png" } },
+  { "id": "duck", "label": { "zh": "鴨子", "en": "duck" }, "color": "yellow", "art": { "type": "image", "src": "img/animals/duck.png" } },
+  { "id": "sheep", "label": { "zh": "羊", "en": "sheep" }, "color": "yellow", "art": { "type": "image", "src": "img/animals/sheep.png" } },
+  { "id": "apple", "label": { "zh": "蘋果", "en": "apple" }, "color": "red", "art": { "type": "image", "src": "img/fruits/apple.png" } },
+  { "id": "banana", "label": { "zh": "香蕉", "en": "banana" }, "color": "yellow", "art": { "type": "image", "src": "img/fruits/banana.png" } },
+  { "id": "grapes", "label": { "zh": "葡萄", "en": "grapes" }, "color": "purple", "art": { "type": "image", "src": "img/fruits/grapes.png" } },
+  { "id": "orange", "label": { "zh": "橘子", "en": "orange" }, "color": "orange", "art": { "type": "image", "src": "img/fruits/orange.png" } },
+  { "id": "strawberry", "label": { "zh": "草莓", "en": "strawberry" }, "color": "red", "art": { "type": "image", "src": "img/fruits/strawberry.png" } },
+  { "id": "watermelon", "label": { "zh": "西瓜", "en": "watermelon" }, "color": "green", "art": { "type": "image", "src": "img/fruits/watermelon.png" } }
 ]

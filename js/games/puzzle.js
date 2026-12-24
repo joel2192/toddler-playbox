@@ -52,7 +52,8 @@
       let st = null;
 
 
-      const label = s => `${s.color.zh}的${s.label.zh}`;
+      // screen-reader name of a piece (pictures already have their own colours)
+      const label = s => (s.art && s.art.type === 'image' ? s.label.zh : `${s.color.zh}的${s.label.zh}`);
       const pieceHTML = (s, attrs = '') => `<div class="piece" ${attrs} role="img" aria-label="${ART.esc(label(s))}">${ART.piece(s, knob)}</div>`;
 
       function newGame(mode) {
