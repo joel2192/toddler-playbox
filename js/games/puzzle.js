@@ -10,7 +10,7 @@
       return ART.svg(
         '<rect x="6" y="14" width="88" height="76" rx="14" fill="#e6dccb"/><rect x="6" y="10" width="88" height="76" rx="14" fill="#f8f3ea"/>' +
         ART.nest(v.recess({ shape: 'star' }), 12, 14, 36) + ART.nest(v.recess({ shape: 'tri' }), 52, 14, 36) +
-        ART.nest(v.recess({ shape: 'heart' }), 52, 48, 36) + ART.nest(v.solid({ shape: 'circle' }, C.red.hex, { knob: true }), 12, 48, 36)
+        ART.nest(v.recess({ shape: 'heart' }), 52, 48, 36) + ART.nest(v.solid({ shape: 'circle' }, C.red.hex, { knob: K.content.games.puzzle.knob }), 12, 48, 36)
       );
     },
 

@@ -11,7 +11,7 @@
       "abc":   { "label": "字母", "feedback": "say-en",          "items": ["LA", "LB", "LC", "LD", "LE", "LF"] },
       "num":   { "label": "數字", "feedback": "sound",           "items": ["n1", "n2", "n3", "n4", "n5", "n6"] }
     },
-    "knob": true,
+    "knob": false,
     "greatPauseMs": 1000
   },
 
