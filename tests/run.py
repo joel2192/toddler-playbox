@@ -83,6 +83,14 @@ try:
     pg.screenshot(path='/tmp/a6.png')
     pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
     # numbers
+    # cup stacking: a smaller cup first is rejected, then biggest to smallest wins
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=stack]'); pg.wait_for_timeout(300)
+    drag(pg, pg.locator('.sk-tray .piece[data-id="3"]'), pg.locator('.sk-stage'))
+    print('stack small first rejected', pg.locator('.sk-cup:not(.ghost)').count()==0)
+    for i in range(4): drag(pg, pg.locator(f'.sk-tray .piece[data-id="{i}"]'), pg.locator('.sk-stage'))
+    pg.wait_for_timeout(500)
+    print('stack win', pg.locator('#win.on').count(), 'tower', pg.locator('.sk-cup:not(.ghost)').count()==4)
+    pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
     hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
     for n in (0, 2, 5): pg.locator('.nb').nth(n).click(); pg.wait_for_timeout(300)
     pg.screenshot(path='/tmp/a5.png')

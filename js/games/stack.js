@@ -1,0 +1,94 @@
+/* stack.js — 疊杯子: stack the cups into a tower, biggest at the bottom.
+   Cups wait upright in the tray (in mixed order). Drop the biggest one left onto
+   the board and it flips upside down onto the tower; any other cup shakes back.
+   Colours, how fast the cups get smaller, and the sound for each level come from
+   content/games.json ("stack"). The cup itself is drawn by Kid.art.cup(). */
+(function () {
+  const K = window.Kid, ART = K.art, A = K.audio, U = K.ui;
+
+  // Place a cup's own <svg> at x, y with width w inside a 100 x 100 icon.
+  const at = (cupSvg, x, y, w) => cupSvg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w * ART.CUP.h / ART.CUP.w}" `);
+
+  // Tower layout in units of the board's width (cqw).
+  // Cup i is drawn at width W0 * shrink^i; each cup's mouth sits on the top of the cup below.
+  function layout(n, shrink, W0, mouthY) {
+    const C = ART.CUP, out = [];
+    let y = mouthY;
+    for (let i = 0; i < n; i++) {
+      const w = W0 * Math.pow(shrink, i), k = w / C.w;
+      const top = y - C.mouthDown * k;
+      out.push({ w, top });
+      y = top + C.topDown * k + 0.3 * C.B * C.E * k;
+    }
+    return out;
+  }
+
+  K.games.stack = {
+    tile() {
+      const C = K.content.theme.colors;
+      const cfg = K.content.games.stack;
+      const pos = layout(3, 0.76, 72, 90);
+      return ART.svg(cfg.colors.slice(0, 3).map((c, i) => at(ART.cup(C[c].hex, { down: true }), 50 - pos[i].w / 2, pos[i].top, pos[i].w)).join(''));
+    },
+
+    mount(view, api) {
+      const cfg = K.content.games.stack;
+      const C = K.content.theme.colors;
+      const n = cfg.colors.length;
+      const pos = layout(n, cfg.shrink, 46, 82);
+      view.innerHTML = '<div class="sk-stage"></div><div class="tray sk-tray"></div>';
+      const stage = view.querySelector('.sk-stage'), tray = view.querySelector('.sk-tray');
+      let st = null;
+
+      const hex = i => C[cfg.colors[i]].hex;
+      // In the tray the size steps are gentler, so even the smallest cup is easy to grab.
+      const size = i => Math.pow(Math.sqrt(cfg.shrink), i);
+
+      function newGame() {
+        st = { order: U.shuf([...Array(n).keys()]), placed: 0 };
+        render();
+      }
+      const cupOnTower = (i, cls, art) => `<div class="sk-cup ${cls}" style="width:${pos[i].w}cqw;top:${pos[i].top}cqw">${art}</div>`;
+      function render(landed = -1) {
+        let html = '';
+        // a pale cup marks where the next one goes
+        if (st.placed < n) html += cupOnTower(st.placed, 'ghost', ART.cup('', { down: true, ghost: true }));
+        for (let i = 0; i < st.placed; i++) html += cupOnTower(i, i === landed ? 'land' : '', ART.cup(hex(i), { down: true }));
+        stage.innerHTML = html;
+        tray.innerHTML = st.order.map(i => `<div class="slot">${i < st.placed ? '' :
+          `<div class="piece" data-id="${i}" style="--s:${size(i)}" role="img" aria-label="${ART.esc(C[cfg.colors[i]].zh)}的杯子">${ART.cup(hex(i))}</div>`}</div>`).join('');
+      }
+
+      // Each level says its number: the recording listed in cfg.sounds if there is one, otherwise speech.
+      const sayLevel = k => {
+        const snd = cfg.sounds && cfg.sounds[k - 1];
+        return snd && K.content.sounds[snd] ? A.play(snd) : A.say([[String(k), 'zh-TW']]);
+      };
+
+      const stopDrag = K.drag(tray, {
+        onDrop(p, info) {
+          if (!K.hit([stage], info.cx, info.cy)) return false;
+          const i = +p.dataset.id;
+          if (i !== st.placed) { A.fx.no(); return 'shake'; }
+          st.placed++;
+          A.fx.drop();
+          render(i);
+          U.sparks(stage, hex(i));
+          const said = sayLevel(st.placed);
+          if (st.placed === n) {
+            const game = st;
+            const choice = U.win({ colors: cfg.colors.map(c => C[c].hex) });
+            said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) A.play('great'); });
+            choice.then(() => { if (st === game) newGame(); });
+          }
+          return true;
+        }
+      });
+
+      const saved = api.restore;
+      if (saved && saved.order && saved.order.length === n && saved.placed < n) { st = saved; render(); } else newGame();
+
+      return { restart: newGame, state: () => st, unmount: stopDrag };
+    }
+  };
+})();

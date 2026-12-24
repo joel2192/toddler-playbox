@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "numbers"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "numbers"],
   "menuHoldMs": 1000,
 
   "puzzle": {
@@ -22,6 +22,13 @@
     "greatDelayMs": 600
   },
 
+  "stack": {
+    "label": "疊杯子",
+    "colors": ["blue", "green", "yellow", "red"],
+    "shrink": 0.76,
+    "sounds": ["rec1", "rec2", "rec3", "rec4"],
+    "greatPauseMs": 1000
+  },
   "colors": {
     "label": "顏色分一分",
     "colors": ["red", "yellow", "blue"],
