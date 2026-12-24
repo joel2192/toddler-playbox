@@ -47,6 +47,12 @@
   feat 新功能、fix 修 bug、style 外觀、refactor 整理程式、asset 錄音圖片、docs 文件、test 測試、chore 其他。
   需要時在下面空一行列出細節。
 - 改完先跑 `python3 tests/run.py`（需要 playwright 和 Chrome），全部通過才 commit。
-- 小修改：測試通過 → 告訴使用者改了什麼和測試結果 → **使用者同意後**才 commit 並 push 到 main。
-- 大功能：在 `feat/名稱` 分支做，push 分支後請使用者確認，**同意後**才合併到 main。
+- 分支：
+  - `main`：給小孩玩的穩定版本，GitHub Pages 從這裡發布。
+  - `develop`：整合中的版本，所有功能先合併到這裡。
+  - `feat/名稱`：新功能從 develop 開出來做。
+- 小修改：在 develop 上改 → 測試通過 → 告訴使用者改了什麼和測試結果 → **使用者同意後**才 commit 並 push 到 develop。
+- 大功能：在 `feat/名稱` 分支做，push 分支後請使用者確認，**同意後**才合併到 develop。
+- 發布：develop 穩定後，**使用者同意**才把 develop 合併到 main 並 push。
 - push 到 main 後 GitHub Pages 會自動更新，提醒使用者照 CHECKLIST.md 在手機或 iPad 上確認聲音和手感。
+- 另一邊（素材）上傳圖片、錄音也從 develop 開始。
