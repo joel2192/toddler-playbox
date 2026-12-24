@@ -123,7 +123,10 @@ try:
     print('overscroll off', pg.evaluate("getComputedStyle(document.documentElement).overscrollBehaviorY")=='none')
 
     # 4. Pinch (two fingers moving apart on empty space) is blocked.
-    touch('touchStart',[(300,1050),(500,1050)]); pg.wait_for_timeout(100)
+    pg.wait_for_timeout(1000)  # let any scroll from the pull test settle
+    pg.evaluate('delete window.__blocked.touchstart2')
+    touch('touchStart',[(300,1050),(500,1050)])
+    pg.wait_for_function('window.__blocked.touchstart2!==undefined', timeout=3000)
     pinch=pg.evaluate('window.__blocked.touchstart2'); touch('touchEnd',[])
     print('pinch blocked', pinch, 'page zoom off', pg.evaluate("getComputedStyle(document.body).touchAction")=='pan-y')
 
