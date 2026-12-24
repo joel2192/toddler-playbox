@@ -85,6 +85,18 @@
     });
   }
 
+  // ---- buffers made in the app (parents' recordings, see voice.js) ----
+  // pcm: { rate, data: Float32Array } (mono). null removes it.
+  function setPcm(name, pcm) {
+    if (!pcm) { delete buf[name]; return; }
+    const c = ensure(); if (!c) return;
+    const b = c.createBuffer(1, pcm.data.length, pcm.rate);
+    b.getChannelData(0).set(pcm.data);
+    buf[name] = b;
+  }
+  const has = name => !!buf[name];
+  const ctx = () => ensure();
+
   // ---- speech ----
   const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
   loadVoices();
@@ -157,5 +169,5 @@
     thunk(t + 0.36, 1, 150); thunk(t + 0.56, 0.4, 175); thunk(t + 0.68, 0.15, 190);
   }
 
-  K.audio = { load, unlock, running, play, say, stopVoice, fx: { ding, no, drop } };
+  K.audio = { load, unlock, running, play, say, stopVoice, setPcm, has, ctx, fx: { ding, no, drop } };
 })();

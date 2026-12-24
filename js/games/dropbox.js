@@ -63,7 +63,7 @@
               U.wait(cfg.winDelayMs).then(() => {
                 if (st !== game) return;
                 const choice = U.win({ colors: K.assets.items(cfg.items).map(i => i.color.hex) });
-                U.wait(cfg.greatDelayMs).then(() => { if (st === game) A.play('great'); });
+                U.wait(cfg.greatDelayMs).then(() => { if (st === game) K.voice.great(); });
                 choice.then(() => { if (st === game) newGame(); });
               });
             }

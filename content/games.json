@@ -1,6 +1,7 @@
 {
   "order": ["puzzle", "dropbox", "colors", "stack", "numbers"],
   "homeHoldMs": 1000,
+  "parentHoldMs": 2000,
 
   "puzzle": {
     "label": "形狀拼板",
@@ -31,7 +32,7 @@
       { "color": "red",    "up": "img/cups/red-ladybug-upright.svg",   "down": "img/cups/red-ladybug-down.svg" }
     ],
     "shrink": 0.76,
-    "sounds": ["rec1", "rec2", "rec3", "rec4"],
+    "say": ["n1", "n2", "n3", "n4"],
     "greatPauseMs": 1000
   },
   "colors": {

@@ -105,6 +105,46 @@ try:
     print('errors', errs)
     b.close()
 
+    # ---- parent mode: gate, record a word with a fake microphone, the game uses it, it survives a reload ----
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required',
+        '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+    ctx=b.new_context(viewport={'width':820,'height':1100}); ctx.grant_permissions(['microphone'],origin='http://localhost:8765')
+    pg=ctx.new_page(); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
+    pg.add_init_script("""window.__log=[];const _o=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.__log.push('buf:'+(this.buffer?this.buffer.duration.toFixed(2):'?'));return _o.apply(this,a)};
+    const _s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{window.__log.push('say:'+u.text);try{_s(u)}catch(e){}}""")
+    def tap7(pg):
+        pg.evaluate('window.__log=[]'); pg.locator('.nb').nth(6).click(); pg.wait_for_timeout(500); return pg.evaluate('window.__log')
+    pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(800)
+    pg.click('#pa'); pg.wait_for_timeout(300)
+    print('parent: tap does not open', pg.locator('#pagate.on').count()==0)
+    hold(pg, '#pa', 2400)
+    print('parent: hold opens gate', pg.locator('#pagate.on').count()==1)
+    pg.locator('#pagate [data-ans]:not([data-ok="1"])').first.click(); pg.wait_for_timeout(500)
+    print('parent: wrong answer stays out', pg.locator('#parent.on').count()==0 and pg.locator('#pagate.on').count()==1)
+    pg.click('#pagate [data-ok="1"]'); pg.wait_for_timeout(300)
+    print('parent: right answer opens', pg.locator('#parent.on').count()==1, 'games', pg.locator('.pa-game').count())
+    pg.click('[data-game=numbers]'); pg.wait_for_timeout(300)
+    print('parent: numbers lists 9 words', pg.locator('.pa-row').count()==9)
+    pg.click('[data-key="item:n7"] [data-act=rec]'); pg.wait_for_timeout(200)
+    pg.click('#parec [data-act=start]'); pg.wait_for_timeout(1500)
+    pg.click('#parec [data-act=stop]'); pg.wait_for_selector('#parec [data-act=keep]', timeout=5000)
+    pg.click('#parec [data-act=keep]'); pg.wait_for_timeout(500)
+    print('parent: recorded', pg.locator('[data-key="item:n7"] .pa-src.mine').count()==1)
+    pg.click('#parent [data-act=back]'); pg.click('#parent [data-act=close]'); pg.wait_for_timeout(200)
+    pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
+    log=tap7(pg); print('game uses the recording', any(x.startswith('buf:') for x in log) and 'say:七' not in log, log)
+    pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(1000)
+    pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
+    log=tap7(pg); print('recording kept after reload', any(x.startswith('buf:') for x in log), log)
+    hold(pg, '#home'); hold(pg, '#pa', 2400); pg.click('#pagate [data-ok="1"]'); pg.click('[data-game=numbers]'); pg.wait_for_timeout(200)
+    pg.click('[data-key="item:n7"] [data-act=undo]'); pg.wait_for_timeout(300)
+    print('undo goes back to speech', pg.locator('[data-key="item:n7"] .pa-src.tts').count()==1)
+    pg.screenshot(path='/tmp/a6.png')
+    print('errors', errs)
+    b.close()
+
     # ---- image art: swap one item to a picture and check it renders and plays ----
     import json
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])

@@ -68,6 +68,9 @@
     }, { passive: false });
     document.addEventListener('touchmove', e => {
       if (e.touches.length > 1) { e.preventDefault(); return; }
+      // panels that scroll on their own (e.g. parent mode) may scroll back up
+      const sc = e.target.closest && e.target.closest('[data-scroll]');
+      if (sc && sc.scrollTop > 0) return;
       const top = (document.scrollingElement || document.documentElement).scrollTop <= 0;
       if (top && e.touches[0].clientY > y0) e.preventDefault();
     }, { passive: false });

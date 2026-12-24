@@ -30,6 +30,7 @@
     const chooseOf = sub && K.games[sub] && K.games[sub].choices ? sub : null;
     route = chooseOf ? id : K.games[id] ? id : 'home';
     homeBtn.hidden = route === 'home';
+    $('pa').hidden = route !== 'home';   // parent mode: from the home screen only
     if (route === 'home') {
       view.innerHTML = `<div class="home">${G.order.filter(g => K.games[g]).map(g =>
         `<button class="tile" data-go="${K.games[g].choices ? 'choose:' + g : g}" aria-label="${ART.esc(G[g].label)}">${K.games[g].tile()}</button>`).join('')}</div>`;
@@ -51,7 +52,7 @@
   const start = d => {
     d = d || {};
     K.assets.load()
-      .then(() => { U.hold(homeBtn, K.content.games.homeHoldMs, () => go('home')); go(d.route || 'home', d.state); })
+      .then(() => { U.hold(homeBtn, K.content.games.homeHoldMs, () => go('home')); K.parent.init(); go(d.route || 'home', d.state); return K.voice.init(); })
       .catch(err => { console.error(err); view.innerHTML = '<p class="sr">內容載入失敗</p>'; });
   };
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);

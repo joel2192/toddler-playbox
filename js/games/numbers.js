@@ -13,6 +13,11 @@
       );
     },
 
+    voices() {
+      return K.assets.items(K.content.games.numbers.items).map(s =>
+        ({ key: 'item:' + s.id, label: s.label.zh, icon: K.art.piece(s), sound: s.sound, tts: [[s.label.zh, 'zh-TW']] }));
+    },
+
     mount(view) {
       const items = K.assets.items(K.content.games.numbers.items);
       view.innerHTML = `<div class="nb-grid">${items.map(s =>
@@ -23,7 +28,7 @@
 
       function go(b) {
         const s = K.assets.item(b.dataset.id);
-        if (s.sound) A.play(s.sound); else A.say([[s.label.zh, 'zh-TW']]);
+        K.voice.item(s);
         timers.forEach(clearTimeout); timers = [];
         grid.querySelectorAll('.nb').forEach(x => { x.classList.remove('go'); x.querySelectorAll('i').forEach(i => { i.classList.remove('on'); i.style.background = ''; }); });
         void b.offsetWidth; b.classList.add('go'); U.sparks(b, s.color.hex);

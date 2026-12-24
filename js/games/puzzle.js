@@ -2,7 +2,19 @@
    Which sets exist, their items and how each set gives feedback all come
    from content/games.json ("puzzle"). This file only holds the rules. */
 (function () {
-  const K = window.Kid, ART = K.art, A = K.audio, U = K.ui;
+  const K = window.Kid, ART = K.art, A = K.audio, U = K.ui, V = K.voice;
+
+  // What speech says for a piece when there is no recording, by the board's feedback setting.
+  // label.say is how speech should read it (e.g. "bee" for B, so it doesn't say "capital B").
+  const en = s => s.label.say || s.label.en;
+  function tts(s, feedback) {
+    switch (feedback) {
+      case 'say-en': return [[en(s), 'en-US']];
+      case 'say-zh-en': return [[s.label.zh, 'zh-TW'], [en(s), 'en-US']];
+      case 'say-color-zh-en': return [[`${s.color.zh}的${s.label.zh}`, 'zh-TW'], [`${s.color.en} ${s.label.en}`, 'en-US']];
+      default: return [[s.label.zh, 'zh-TW']];
+    }
+  }
 
   K.games.puzzle = {
     tile() {
@@ -21,6 +33,13 @@
         id: k, label: cfg.sets[k].label || k,
         icon: cfg.sets[k].items.slice(0, 3).map(id => `<span>${ART.piece(K.assets.item(id))}</span>`).join('')
       }));
+    },
+
+    // For parent mode: every word this game says.
+    voices() {
+      const cfg = K.content.games.puzzle;
+      return cfg.setOrder.flatMap(k => K.assets.items(cfg.sets[k].items).map(s =>
+        ({ key: 'item:' + s.id, label: s.label.zh, icon: ART.piece(s), sound: s.sound, tts: tts(s, cfg.sets[k].feedback) })));
     },
 
     mount(view, api) {
@@ -50,21 +69,13 @@
         tray.innerHTML = st.tray.map(id => `<div class="slot">${st.placed.includes(id) ? '' : pieceHTML(K.assets.item(id), `data-id="${id}"`)}</div>`).join('');
       }
 
+      // Each piece says its word: the parent's recording, the app's recording, or speech.
       // Returns a Promise that resolves when the voice has finished.
-      function feedback(s) {
-        switch (cfg.sets[st.mode].feedback) {
-          case 'sound': return s.sound ? A.play(s.sound) : A.say([[s.label.zh, 'zh-TW']]);
-          // label.say is how speech should read it (e.g. "bee" for B, so it doesn't say "capital B")
-          case 'say-en': return A.say([[s.label.say || s.label.en, 'en-US']]);
-          case 'say-zh': return A.say([[s.label.zh, 'zh-TW']]);
-          case 'say-zh-en': return A.say([[s.label.zh, 'zh-TW'], [s.label.say || s.label.en, 'en-US']]);
-          default: return A.say([[label(s), 'zh-TW'], [`${s.color.en} ${s.label.en}`, 'en-US']]);
-        }
-      }
+      const feedback = s => V.item(s, tts(s, cfg.sets[st.mode].feedback));
       async function finish(said) {
         const game = st;
         const choice = U.win({ colors: setItems(st.mode).map(s => s.color.hex) });
-        said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) A.play('great'); });
+        said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) V.great(); });
         await choice;
         if (st !== game) return;
         newGame(st.mode);

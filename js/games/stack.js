@@ -32,6 +32,11 @@
       return ART.svg(cfg.cups.slice(0, 3).map((c, i) => at(ART.cup(C[c.color].hex, { down: true }), 50 - pos[i].w / 2, pos[i].top, pos[i].w)).join(''));
     },
 
+    voices() {
+      return K.assets.items(K.content.games.stack.say || []).map(s =>
+        ({ key: 'item:' + s.id, label: s.label.zh, icon: ART.piece(s), sound: s.sound, tts: [[s.label.zh, 'zh-TW']] }));
+    },
+
     mount(view, api) {
       const cfg = K.content.games.stack;
       const C = K.content.theme.colors;
@@ -62,11 +67,8 @@
           `<div class="piece" data-id="${i}" style="--s:${size(i)}" role="img" aria-label="${ART.esc(C[cfg.cups[i].color].zh)}的杯子">${art(i, false)}</div>`}</div>`).join('');
       }
 
-      // Each level says its number: the recording listed in cfg.sounds if there is one, otherwise speech.
-      const sayLevel = k => {
-        const snd = cfg.sounds && cfg.sounds[k - 1];
-        return snd && K.content.sounds[snd] ? A.play(snd) : A.say([[String(k), 'zh-TW']]);
-      };
+      // Each level says its number, using the piece listed in cfg.say (e.g. n1 for "一").
+      const sayLevel = k => cfg.say && cfg.say[k - 1] ? K.voice.item(K.assets.item(cfg.say[k - 1])) : A.say([[String(k), 'zh-TW']]);
 
       const stopDrag = K.drag(tray, {
         onDrop(p, info) {
@@ -81,7 +83,7 @@
           if (st.placed === n) {
             const game = st;
             const choice = U.win({ colors: cfg.cups.map(c => C[c.color].hex) });
-            said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) A.play('great'); });
+            said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) K.voice.great(); });
             choice.then(() => { if (st === game) newGame(); });
           }
           return true;

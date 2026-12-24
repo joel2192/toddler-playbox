@@ -17,6 +17,12 @@
       );
     },
 
+    voices() {
+      const C = K.content.theme.colors;
+      return K.content.games.colors.colors.map(c => ({ key: 'color:' + c, label: C[c].zh,
+        icon: K.art.piece({ art: { type: 'shape', shape: 'circle' }, color: { hex: C[c].hex } }), sound: C[c].sound, tts: [[C[c].zh, 'zh-TW']] }));
+    },
+
     mount(view, api) {
       const cfg = K.content.games.colors;
       const C = K.content.theme.colors;
@@ -46,7 +52,7 @@
       }
 
       // Say the colour: a recording if theme.json gives one, otherwise speech.
-      const sayColor = s => (C[s.color.key].sound ? A.play(C[s.color.key].sound) : A.say([[s.color.zh, 'zh-TW']]));
+      const sayColor = s => K.voice.speak('color:' + s.color.key, C[s.color.key].sound, [[s.color.zh, 'zh-TW']]);
 
       const stopDrag = K.drag(tray, {
         onDrop(p, info) {
@@ -75,7 +81,7 @@
             bin.classList.remove('hit'); void bin.offsetWidth; bin.classList.add('hit');
             if (st.done.length === st.tray.length) {
               const choice = U.win({ colors: cfg.colors.map(c => C[c].hex) });
-              said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) A.play('great'); });
+              said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) K.voice.great(); });
               choice.then(() => { if (st === game) newGame(); });
             }
           };
