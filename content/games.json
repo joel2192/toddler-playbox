@@ -1,5 +1,6 @@
 {
   "order": ["puzzle", "dropbox", "colors", "numbers"],
+  "menuHoldMs": 1000,
 
   "puzzle": {
     "label": "形狀拼板",

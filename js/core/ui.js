@@ -11,6 +11,10 @@
     home: w => I('<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>', w),
     restart: w => I('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>', w),
     next: w => I('<path d="M5 12h13"/><path d="M13 6l6 6-6 6"/>', w),
+    menu: w => I('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', w),
+    close: w => I('<path d="M6 6l12 12M18 6 6 18"/>', w),
+    left: w => I('<path d="M15 5l-7 7 7 7"/>', w),
+    right: w => I('<path d="M9 5l7 7-7 7"/>', w),
     play: w => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>`,
     speaker: w => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`,
     star: w => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc93c" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>`
@@ -61,6 +65,24 @@
     $('next').addEventListener('click', () => { const f = winDone; hideWin(); f && f('next'); });
   }
 
-  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, hideWin, initWin };
+  // hold(button, ms, fn): fn runs only after the button is held for ms (0 = a normal tap).
+  // While held the button gets .holding, which draws a filling ring (see .hold in app.css).
+  // Keeps toddlers from switching things by accident. Returns a function that removes it.
+  function hold(btn, ms, fn) {
+    let t = null;
+    const cancel = () => { clearTimeout(t); t = null; btn.classList.remove('holding'); };
+    const down = e => {
+      e.preventDefault();
+      if (!ms) { fn(); return; }
+      btn.style.setProperty('--hold', ms + 'ms');
+      btn.classList.add('holding');
+      t = setTimeout(() => { cancel(); fn(); }, ms);
+    };
+    btn.addEventListener('pointerdown', down);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(x => btn.addEventListener(x, cancel));
+    return () => { cancel(); btn.removeEventListener('pointerdown', down); };
+  }
+
+  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, hideWin, initWin, hold };
   K.games = K.games || {}; // each file in js/games/ adds itself here
 })();

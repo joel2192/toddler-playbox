@@ -20,7 +20,6 @@
       view.innerHTML = '<div class="db-box"><div class="db-lid"></div><div class="db-front" aria-hidden="true"></div></div><div class="tray"></div>';
       const box = view.querySelector('.db-box'), lid = view.querySelector('.db-lid'), tray = view.querySelector('.tray');
       let st = null;
-      api.again.hidden = false;
 
       function newGame() {
         st = { holes: U.shuf(cfg.items), tray: U.shuf(cfg.items), done: [] };

@@ -23,13 +23,8 @@
       const board = view.querySelector('.pz-board'), tray = view.querySelector('.tray');
       let st = null;
 
-      // One button per set; its icon is the first item of that set.
-      api.tools.innerHTML = cfg.setOrder.map(k =>
-        `<button class="ib" data-mode="${k}" aria-label="${ART.esc(cfg.sets[k].label)}" aria-pressed="false"><span class="ib-art">${ART.piece(setItems(k)[0])}</span></button>`
-      ).join('');
-      const onTool = e => { const b = e.target.closest('[data-mode]'); if (b) newGame(b.dataset.mode); };
-      api.tools.addEventListener('click', onTool);
-      api.again.hidden = false;
+      // Boards (sets) are switched from the shell's picker (top-right button); see modes() below.
+      const order = cfg.setOrder;
 
       const label = s => `${s.color.zh}的${s.label.zh}`;
       const pieceHTML = (s, attrs = '') => `<div class="piece" ${attrs} role="img" aria-label="${ART.esc(label(s))}">${ART.piece(s, knob)}</div>`;
@@ -40,7 +35,7 @@
         render();
       }
       function render() {
-        api.tools.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === st.mode));
+        board.dataset.set = st.mode;
         board.innerHTML = st.holes.map(id => {
           const s = K.assets.item(id);
           return `<div class="pz-hole" data-id="${id}" aria-label="${ART.esc(s.label.zh)}的洞">${ART.recess(s)}${st.placed.includes(id) ? pieceHTML(s) : ''}</div>`;
@@ -58,12 +53,11 @@
       }
       async function finish(said) {
         const game = st;
-        const choice = U.win({ next: true, colors: setItems(st.mode).map(s => s.color.hex) });
+        const choice = U.win({ colors: setItems(st.mode).map(s => s.color.hex) });
         said.then(() => U.wait(cfg.greatPauseMs)).then(() => { if (st === game) A.play('great'); });
-        const r = await choice;
+        await choice;
         if (st !== game) return;
-        const order = cfg.setOrder;
-        newGame(r === 'next' ? order[(order.indexOf(st.mode) + 1) % order.length] : st.mode);
+        newGame(st.mode);
       }
 
       const stopDrag = K.drag(tray, {
@@ -90,7 +84,13 @@
       return {
         restart: () => newGame(st.mode),
         state: () => st,
-        unmount() { stopDrag(); api.tools.removeEventListener('click', onTool); }
+        // For the picker: each board is shown as a mini board with its first three pieces.
+        modes: () => order.map(k => {
+          const three = cfg.sets[k].items.slice(0, 3).map(id => `<span>${ART.piece(K.assets.item(id))}</span>`).join('');
+          return { id: k, label: cfg.sets[k].label || k, on: k === st.mode, icon: three };
+        }),
+        setMode: k => { if (cfg.sets[k]) newGame(k); },
+        unmount() { stopDrag(); }
       };
     }
   };

@@ -13,9 +13,9 @@
 </defs></svg>
 
 <header class="bar">
-  <button class="ib" id="home" aria-label="回首頁" hidden></button>
+  <button class="ib hold" id="home" aria-label="回首頁（按住）" hidden></button>
   <span></span>
-  <div class="grp"><div id="tools"></div><button class="ib" id="again" aria-label="重新開始" hidden></button></div>
+  <button class="ib hold" id="menu" aria-label="換板子或換遊戲（按住）" hidden></button>
 </header>
 <main id="view"></main>
 
@@ -28,6 +28,13 @@
   <div class="row">
     <button class="big" id="replay" aria-label="再玩一次"></button>
     <button class="big alt" id="next" aria-label="換玩別的" hidden></button>
+  </div>
+</div>
+<div class="ov" id="pick" role="dialog" aria-modal="true" aria-label="換板子或換遊戲">
+  <div class="pick-sheet">
+    <button class="ib pick-x" id="pickx" aria-label="關閉"></button>
+    <div class="pick-row pick-modes" id="pickmodes"></div>
+    <div class="pick-row pick-games" id="pickgames"></div>
   </div>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>

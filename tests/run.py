@@ -3,6 +3,20 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8765','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
+def pick(pg, sel):
+    # hold the top-right switch button until the picker opens, then choose
+    bb = pg.locator('#menu').bounding_box()
+    pg.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); pg.mouse.down()
+    pg.wait_for_selector('#pick.on', timeout=3000); pg.mouse.up()
+    pg.click(f'#pick {sel}'); pg.wait_for_timeout(150)   # first tap only marks it
+    assert pg.locator('#pick.on').count() == 1
+    pg.click(f'#pick {sel}'); pg.wait_for_timeout(300)   # second tap confirms
+
+def hold(pg, sel, ms=1200):
+    bb = pg.locator(sel).bounding_box()
+    pg.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); pg.mouse.down()
+    pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(200)
+
 def drag(pg, piece, target):
     a=piece.bounding_box(); h=target.bounding_box()
     pg.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2); pg.mouse.down()
@@ -23,12 +37,12 @@ try:
     # puzzle
     pg.click('[data-go=puzzle]'); pg.wait_for_timeout(300)
     for mode in ['num','abc','shape']:
-        if mode!='num': pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(200)
+        if mode!='num': pick(pg, f'[data-mode={mode}]')
         while pg.locator('.tray .piece').count():
             pc=pg.locator('.tray .piece').first; pid=pc.get_attribute('data-id')
             drag(pg,pc,pg.locator(f'.pz-hole[data-id="{pid}"]')); pg.wait_for_timeout(250)
         pg.wait_for_timeout(400)
-        print(mode,'win shown',pg.locator('#win.on').count(), 'next visible', pg.locator('#next').is_visible())
+        print(mode,'win shown',pg.locator('#win.on').count(), 'only replay', not pg.locator('#next').is_visible())
         if mode=='num': pg.screenshot(path='/tmp/a2.png')
         pg.wait_for_timeout(2500)
         pg.click('#replay'); pg.wait_for_timeout(300)
@@ -38,8 +52,15 @@ try:
     drag(pg,pc,wrong); pg.wait_for_timeout(400)
     print('after wrong, tray count', pg.locator('.tray .piece').count())
     pg.screenshot(path='/tmp/a3.png')
+    # switch button: a quick tap does nothing; holding opens the picker, which can change the game
+    pg.click('#menu'); pg.wait_for_timeout(300)
+    print('tap does not open picker', pg.locator('#pick.on').count()==0)
+    pg.click('#home'); pg.wait_for_timeout(300)
+    print('tap on home stays', pg.locator('.pz-board').count()==1)
+    pick(pg, '[data-go=numbers]')
+    print('picker switches game', pg.locator('.nb').count()==6 and pg.locator('#pick.on').count()==0)
     # dropbox
-    pg.click('#home'); pg.wait_for_timeout(200); pg.click('[data-go=dropbox]'); pg.wait_for_timeout(300)
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=dropbox]'); pg.wait_for_timeout(300)
     pg.screenshot(path='/tmp/a4.png')
     while pg.locator('.tray .piece:not([data-busy])').count():
         pc=pg.locator('.tray .piece:not([data-busy])').first; pid=pc.get_attribute('data-id')
@@ -48,7 +69,7 @@ try:
     print('dropbox win', pg.locator('#win.on').count(), 'next hidden', not pg.locator('#next').is_visible())
     pg.click('#replay'); pg.wait_for_timeout(300)
     # colour sorting
-    pg.click('#home'); pg.wait_for_timeout(200); pg.click('[data-go=colors]'); pg.wait_for_timeout(300)
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=colors]'); pg.wait_for_timeout(300)
     total=pg.locator('.tray .piece').count()
     pc=pg.locator('.tray .piece').first; col=pc.get_attribute('data-id').split('@')[1]
     drag(pg,pc,pg.locator(f'.cs-bin:not([data-color="{col}"])').first); pg.wait_for_timeout(400)
@@ -62,7 +83,7 @@ try:
     pg.screenshot(path='/tmp/a6.png')
     pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
     # numbers
-    pg.click('#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
     for n in (0, 2, 5): pg.locator('.nb').nth(n).click(); pg.wait_for_timeout(300)
     pg.screenshot(path='/tmp/a5.png')
     print('log', pg.evaluate('window.__log'))
@@ -85,7 +106,7 @@ try:
     pg.screenshot(path='/tmp/img-dropbox.png')
     pc=pg.locator('.piece[data-id=circle]'); drag(pg,pc,pg.locator('.db-hole[data-id=circle]')); pg.wait_for_timeout(900)
     print('image piece dropped', pg.locator('.piece[data-id=circle]').count()==0)
-    pg.click('#home'); pg.click('[data-go=puzzle]'); pg.click('[data-mode=shape]'); pg.wait_for_timeout(400)
+    hold(pg, '#home'); pg.click('[data-go=puzzle]'); pick(pg, '[data-mode=shape]'); pg.wait_for_timeout(200)
     print('image recess', pg.locator('.pz-hole[data-id=circle] .art-cut').count())
     pg.screenshot(path='/tmp/img-puzzle.png')
     print('errors', errs)
