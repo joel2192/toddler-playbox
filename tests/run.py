@@ -20,7 +20,7 @@ problems = []
 for k, st in games['puzzle']['sets'].items():
     if len(st['items']) > 6: problems.append(f'puzzle board {k} has {len(st["items"])} pieces (max 6)')
     problems += [f'puzzle {k}: unknown item {i}' for i in st['items'] if i not in items]
-problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers') for i in games[g]['items'] if i not in items]
+problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers', 'shadow') for i in games[g]['items'] if i not in items]
 problems += [f'stack: unknown item {i}' for i in games['stack'].get('say', []) if i not in items]
 problems += [f'stack: missing picture {c[k]}' for c in games['stack']['cups'] for k in ('up', 'down') if k in c and not os.path.exists(os.path.join(ROOT, c[k]))]
 problems += [f'order: no settings for {g}' for g in games['order'] if g not in games]
@@ -95,6 +95,19 @@ try:
     for i in range(4): drag(pg, pg.locator(f'.sk-tray .piece[data-id="{i}"]'), pg.locator('.sk-stage'))
     pg.wait_for_timeout(500)
     print('stack win', pg.locator('#win.on').count(), 'tower', pg.locator('.sk-cup:not(.ghost)').count()==4)
+    pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
+    # shadow matching: a wrong shadow is rejected, then every animal onto its own shadow wins
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=shadow]'); pg.wait_for_timeout(400)
+    print('shadow spots', pg.locator('.sh-spot').count()==3, 'silhouettes', pg.locator('.sh-spot .cut-silhouette').count()==3)
+    pc=pg.locator('.sh-tray .piece').first; pid=pc.get_attribute('data-id')
+    drag(pg, pc, pg.locator(f'.sh-spot:not([data-id="{pid}"])').first); pg.wait_for_timeout(500)
+    print('shadow wrong rejected', pg.locator('.sh-tray .piece').count()==3)
+    for _ in range(6):
+        if not pg.locator('.sh-tray .piece').count(): break
+        pc=pg.locator('.sh-tray .piece').first; pid=pc.get_attribute('data-id')
+        drag(pg, pc, pg.locator(f'.sh-spot[data-id="{pid}"]')); pg.wait_for_timeout(300)
+    pg.wait_for_timeout(400)
+    print('shadow win', pg.locator('#win.on').count())
     pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
     hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
     print('numbers 1-9', pg.locator('.nb').count()==9)
