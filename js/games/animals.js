@@ -8,7 +8,7 @@
   K.games.animals = {
     tile() {
       const it = K.assets.items(K.content.games.animals.items);
-      return ART.svg(ART.icon(it[0], 4, 34, 46) + ART.icon(it[1], 50, 34, 46) + ART.icon(it[2], 27, 4, 46));
+      return ART.svg(ART.icon(it[2], 27, 2, 46) + ART.icon(it[0], 2, 50, 46) + ART.icon(it[1], 52, 50, 46));   // one on top, two below, not touching
     },
 
     voices() {
