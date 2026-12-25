@@ -83,9 +83,16 @@
 
 ## 6. 遊戲背景
 
-已確認：手機直向森林背景，`img/backgrounds/forest-portrait.png`（941 × 1672，約 9:16，不透明 PNG）。
+已確認：4 張手機直向不透明 PNG，941 × 1672（約 9:16）。資料夾：`img/backgrounds/`。
 
-延續 D2 美術，中央留白、兩側下方樹木、不含動物與文字。平板版及遊戲整合另行處理。
+| 檔名 | 主題 |
+|---|---|
+| `forest-portrait.png` | 森林 |
+| `farm-portrait.png` | 農場 |
+| `ocean-portrait.png` | 海洋 |
+| `dinosaur-portrait.png` | 恐龍 |
+
+延續 D2 美術，中央留白、環境元素集中兩側下方、不含動物與文字。平板版及遊戲整合另行處理。
 
 ## 不用另外做
 
