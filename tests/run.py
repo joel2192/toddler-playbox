@@ -26,6 +26,10 @@ problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers', 'animals')
 problems += [f'stack: unknown item {i}' for i in games['stack'].get('say', []) if i not in items]
 problems += [f'stack: missing picture {c[k]}' for c in games['stack']['cups'] for k in ('up', 'down') if k in c and not os.path.exists(os.path.join(ROOT, c[k]))]
 problems += [f'order: no settings for {g}' for g in games['order'] if g not in games]
+man = json.load(open(os.path.join(ROOT, 'manifest.webmanifest'), encoding='utf-8'))
+problems += [f'manifest: missing icon {i["src"]}' for i in man['icons'] if not os.path.exists(os.path.join(ROOT, i['src']))]
+problems += [f'manifest: no {k}' for k in ('name', 'start_url', 'display', 'icons') if k not in man]
+problems += ['index.html: no manifest / apple-touch-icon link' for t in ['rel="manifest"', 'rel="apple-touch-icon"'] if t not in open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()]
 problems += [f'puzzle {k}: missing background {st["background"]}' for k, st in games['puzzle']['sets'].items() if 'background' in st and not os.path.exists(os.path.join(ROOT, st['background']))]
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
@@ -183,6 +187,80 @@ try:
     pg.click('[data-key="item:n7"] [data-act=undo]'); pg.wait_for_timeout(300)
     print('undo goes back to speech', pg.locator('[data-key="item:n7"] .pa-src.tts').count()==1)
     pg.screenshot(path='/tmp/a6.png')
+    print('errors', errs)
+    b.close()
+
+    # ---- phone: every game plays "great" when done, every screen fits, boards rotate, scenery, drop box ----
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+    pg=b.new_page(viewport={'width':390,'height':844}); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
+    pg.add_init_script("""window.__log=[];const _s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{window.__log.push('say:'+u.text);try{_s(u)}catch(e){}}""")
+    def start(route, mode=None):
+        pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(500)
+        # log every recording played by name, with the time
+        pg.evaluate("""(()=>{const A=Kid.audio,o=A.play;A.play=n=>{window.__log.push('play:'+n+'@'+Math.round(performance.now()));return o(n)}})()""")
+        if mode: pg.click(f'[data-go="choose:{route}"]'); pg.click(f'[data-mode={mode}]')
+        elif route != 'home': pg.click(f'[data-go="{route}"]')
+        pg.wait_for_timeout(600); pg.evaluate('window.__log=[]')
+    def fits():
+        return pg.evaluate('document.documentElement.scrollHeight') <= pg.evaluate('innerHeight') + 2
+    def finish_all(pieces, target, wait=250):
+        for _ in range(12):
+            if not pg.locator(pieces).count(): break
+            pc=pg.locator(pieces).first; drag(pg, pc, pg.locator(target(pc))); pg.wait_for_timeout(wait)
+    def great_after(name, ms=6000):
+        pg.wait_for_timeout(ms)
+        log=pg.evaluate('window.__log'); ok=any(x.startswith('play:great') for x in log)
+        print(f'{name}: great plays when done', ok, [] if ok else log[-4:])
+    # 2. every screen fits one phone screen without scrolling
+    bad=[]
+    for r,m in [('home',None),('choose:puzzle',None)]+[('puzzle',k) for k in games['puzzle']['setOrder']]+[(g,None) for g in games['order'] if g!='puzzle']:
+        start(r if r!='choose:puzzle' else 'home', m)
+        if r=='choose:puzzle': pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(300)
+        if not fits(): bad.append(m or r)
+    print('every screen fits a phone', not bad, bad)
+    # 1. "great" after each game, and for the puzzle: not before the last word has finished + greatPauseMs
+    start('puzzle','num')
+    finish_all('.tray .piece', lambda pc: f'.pz-hole[data-id="{pc.get_attribute("data-id")}"]')
+    great_after('puzzle numbers')
+    log=pg.evaluate('window.__log'); plays=[(x.split('@')[0][5:],int(x.split('@')[1])) for x in log if x.startswith('play:')]
+    if len(plays)>=2 and plays[-1][0]=='great':
+        print('puzzle: pause before great', plays[-1][1]-plays[-2][1] >= games['puzzle']['greatPauseMs'], plays[-1][1]-plays[-2][1])
+    start('puzzle','shape')
+    finish_all('.tray .piece', lambda pc: f'.pz-hole[data-id="{pc.get_attribute("data-id")}"]')
+    great_after('puzzle shapes (speech)')
+    start('dropbox')
+    pc=pg.locator('.tray .piece').first; pid=pc.get_attribute('data-id')
+    drag(pg, pc, pg.locator(f'.db-hole:not([data-id="{pid}"])').first); pg.wait_for_timeout(600)
+    print('dropbox wrong hole rejected', pg.locator('.tray .piece').count()==len(games['dropbox']['items']))
+    finish_all('.tray .piece', lambda pc: f'.db-hole[data-id="{pc.get_attribute("data-id")}"]', 900)
+    great_after('dropbox')
+    start('colors')
+    finish_all('.tray .piece:not([data-busy])', lambda pc: f'.cs-bin[data-color="{pc.get_attribute("data-id").split("@")[1]}"]', 500)
+    great_after('colors')
+    start('stack')
+    for i in range(len(games['stack']['cups'])): drag(pg, pg.locator(f'.sk-tray .piece[data-id="{i}"]'), pg.locator('.sk-cup.ghost')); pg.wait_for_timeout(300)
+    great_after('stack')
+    start('jigsaw')
+    finish_all('.jg-tray .piece', lambda pc: f'.jg-slot[data-id="{pc.get_attribute("data-id")}"]', 300)
+    great_after('jigsaw', 4000)
+    # 3. rotating boards: six of the list each round, and not always the same six
+    rot=[k for k,st in games['puzzle']['sets'].items() if st.get('rotate')]
+    for k in rot[:2]:
+        seen=set(); sizes=set()
+        for _ in range(5):
+            start('puzzle',k); ids=set(pg.locator('.pz-hole').evaluate_all('e=>e.map(x=>x.dataset.id)'))
+            sizes.add(len(ids)); seen|=ids
+        print(f'board {k} rotates', sizes=={games['puzzle']['perBoard']} and len(seen)>games['puzzle']['perBoard'] and seen<=set(games['puzzle']['sets'][k]['items']), sorted(sizes), len(seen))
+    # 4. scenery: shown on a board that has one, gone again elsewhere
+    bgk=[k for k,st in games['puzzle']['sets'].items() if st.get('background')]
+    if bgk:
+        start('puzzle',bgk[0])
+        shown=pg.evaluate("(()=>{const e=document.getElementById('backdrop');return !!e&&!e.hidden&&getComputedStyle(e).backgroundImage.includes('url')})()")
+        hold(pg,'#home'); pg.click('[data-go=stack]'); pg.wait_for_timeout(300)
+        gone=pg.evaluate("(()=>{const e=document.getElementById('backdrop');return !e||e.hidden})()")
+        print('scenery on its board only', shown and gone)
     print('errors', errs)
     b.close()
 
