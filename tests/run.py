@@ -18,12 +18,15 @@ J = lambda f: json.load(open(os.path.join(ROOT, 'content', f), encoding='utf-8')
 items = {i['id'] for i in J('items.json')}; games = J('games.json'); sounds = J('sounds.json')
 problems = []
 for k, st in games['puzzle']['sets'].items():
-    if len(st['items']) > 6: problems.append(f'puzzle board {k} has {len(st["items"])} pieces (max 6)')
+    if not st.get('rotate') and len(st['items']) > 6: problems.append(f'puzzle board {k} has {len(st["items"])} pieces (max 6, or set "rotate")')
+    if st.get('rotate') and len(st['items']) < games['puzzle']['perBoard']: problems.append(f'puzzle board {k} rotates but has fewer than perBoard pieces')
     problems += [f'puzzle {k}: unknown item {i}' for i in st['items'] if i not in items]
+if games['puzzle']['perBoard'] > 6: problems.append('puzzle perBoard is more than 6')
 problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers', 'animals') for i in games[g]['items'] if i not in items]
 problems += [f'stack: unknown item {i}' for i in games['stack'].get('say', []) if i not in items]
 problems += [f'stack: missing picture {c[k]}' for c in games['stack']['cups'] for k in ('up', 'down') if k in c and not os.path.exists(os.path.join(ROOT, c[k]))]
 problems += [f'order: no settings for {g}' for g in games['order'] if g not in games]
+problems += [f'puzzle {k}: missing background {st["background"]}' for k, st in games['puzzle']['sets'].items() if 'background' in st and not os.path.exists(os.path.join(ROOT, st['background']))]
 print('content ok', not problems, problems)
 if problems: sys.exit(1)
 
@@ -42,9 +45,9 @@ try:
     pg.screenshot(path='/tmp/a1.png')
     # puzzle
     pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200)
-    print('second level shows boards', pg.locator('.choice').count()==6)
+    print('second level shows boards', pg.locator('.choice').count()==9)
     pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
-    for mode in ['num','abc','shape','animal','fruit','vehicle']:
+    for mode in ['num','abc','shape','animal','forest','ocean','dino','fruit','vehicle']:
         hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200); pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(300)
         for _ in range(12):   # never loop forever if a drop stops working
             if not pg.locator('.tray .piece').count(): break

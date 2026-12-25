@@ -23,7 +23,7 @@
   // for games that offer choices() (e.g. the puzzle's shape / letter / number boards).
   function go(id, restore, mode) {
     if (cur && cur.unmount) cur.unmount();
-    cur = null; U.hideWin(); U.stopFx(); A.stopVoice();
+    cur = null; U.hideWin(); U.stopFx(); A.stopVoice(); U.backdrop(null);
     view.innerHTML = '';
     const G = K.content.games, ART = K.art;
     const sub = String(id).startsWith('choose:') ? id.slice(7) : '';

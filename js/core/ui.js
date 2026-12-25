@@ -62,6 +62,15 @@
     confetti(o.colors || Object.values(K.content.theme.colors).map(c => c.hex));
     return new Promise(res => { winDone = res; });
   }
+  // A full-screen picture behind a game (e.g. a forest behind the forest board); null takes it away.
+  function backdrop(src) {
+    // A fixed layer of its own: iPhone Safari ignores background-attachment:fixed and stretches the
+    // picture over the whole page, which looked broken when scrolled to the bottom.
+    let el = document.getElementById('backdrop');
+    if (!el) { el = document.createElement('div'); el.id = 'backdrop'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+    el.style.backgroundImage = src ? `url('${encodeURI(src)}')` : '';
+    el.hidden = !src;
+  }
   function hideWin() { $('win').classList.remove('on'); winDone = null; }
   function initWin() {
     $('replay').addEventListener('click', () => { const f = winDone; hideWin(); f && f('replay'); });
@@ -86,6 +95,6 @@
     return () => { cancel(); btn.removeEventListener('pointerdown', down); };
   }
 
-  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, hideWin, initWin, hold };
+  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, backdrop, hideWin, initWin, hold };
   K.games = K.games || {}; // each file in js/games/ adds itself here
 })();

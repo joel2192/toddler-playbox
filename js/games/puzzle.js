@@ -57,7 +57,10 @@
       const pieceHTML = (s, attrs = '') => `<div class="piece" ${attrs} role="img" aria-label="${ART.esc(label(s))}">${ART.piece(s, knob)}</div>`;
 
       function newGame(mode) {
-        const ids = cfg.sets[mode].items;
+        // a board marked "rotate" may list more pieces than fit: each round takes a random perBoard of them
+        const set = cfg.sets[mode];
+        const ids = set.rotate ? U.shuf(set.items).slice(0, cfg.perBoard) : set.items;
+        U.backdrop(set.background || null);   // a board may bring its own scenery (content: sets.*.background)
         st = { mode, holes: U.shuf(ids), tray: U.shuf(ids), placed: [] };
         render();
       }

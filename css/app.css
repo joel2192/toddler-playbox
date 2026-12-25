@@ -99,6 +99,10 @@ svg{-webkit-user-drag:none}
 .at-art{display:block;width:100%;height:100%}
 .at.go .at-art{animation:hop .6s ease}
 
+/* ---- scenery behind a game (Kid.ui.backdrop) ---- */
+#backdrop{position:fixed;left:0;right:0;top:0;height:100lvh;z-index:-1;pointer-events:none;background:var(--bg) center bottom / cover no-repeat}
+#backdrop[hidden]{display:none}
+
 /* ---- cup stacking ---- */
 .sk-stage{position:relative;container-type:inline-size;aspect-ratio:1/.92;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--lift);overflow:hidden}
 .sk-cup{position:absolute;left:50%;translate:-50% 0}
