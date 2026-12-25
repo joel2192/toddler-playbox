@@ -40,6 +40,7 @@
     ],
     "shrink": 0.76,
     "say": ["n1", "n2", "n3", "n4"],
+    "snap": 0.45,
     "greatPauseMs": 1000
   },
   "colors": {

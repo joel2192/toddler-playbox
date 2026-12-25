@@ -96,7 +96,11 @@ try:
     hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=stack]'); pg.wait_for_timeout(300)
     drag(pg, pg.locator('.sk-tray .piece[data-id="3"]'), pg.locator('.sk-stage'))
     print('stack small first rejected', pg.locator('.sk-cup:not(.ghost)').count()==0)
-    for i in range(4): drag(pg, pg.locator(f'.sk-tray .piece[data-id="{i}"]'), pg.locator('.sk-stage'))
+    # the right cup let go far from the pale cup (top corner of the board) shakes back
+    pc=pg.locator('.sk-tray .piece[data-id="0"]'); a=pc.bounding_box(); st_=pg.locator('.sk-stage').bounding_box()
+    pg.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2); pg.mouse.down(); pg.mouse.move(st_['x']+20, st_['y']+20, steps=6); pg.mouse.up(); pg.wait_for_timeout(500)
+    print('stack far from the spot rejected', pg.locator('.sk-cup:not(.ghost)').count()==0)
+    for i in range(4): drag(pg, pg.locator(f'.sk-tray .piece[data-id="{i}"]'), pg.locator('.sk-cup.ghost'))
     pg.wait_for_timeout(500)
     print('stack win', pg.locator('#win.on').count(), 'tower', pg.locator('.sk-cup:not(.ghost)').count()==4)
     pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)

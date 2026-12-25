@@ -75,6 +75,9 @@
           if (!K.hit([stage], info.cx, info.cy)) return false;
           const i = +p.dataset.id;
           if (i !== st.placed) { A.fx.no(); return 'shake'; }
+          // close enough to the pale cup? (snap: part of that cup's width, from its middle)
+          const g = stage.querySelector('.sk-cup.ghost').getBoundingClientRect();
+          if (Math.hypot(info.cx - (g.left + g.width / 2), info.cy - (g.top + g.height / 2)) > g.width * cfg.snap) { A.fx.no(); return 'shake'; }
           st.placed++;
           A.fx.drop();
           render(i);
