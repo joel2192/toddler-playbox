@@ -62,6 +62,30 @@
     confetti(o.colors || Object.values(K.content.theme.colors).map(c => c.hex));
     return new Promise(res => { winDone = res; });
   }
+  // A quieter finish (being tried in the jigsaw): the finished work stays on screen and bounces;
+  // tapping it bounces it again. After viewMs: confetti and "great", then a replay button fades in
+  // where the pieces were (no overlay covering the work). Resolves when the button is pressed.
+  // o: { work: element to show off, place: element to put the button in, colors, viewMs }
+  function finish(o) {
+    const bounce = () => { o.work.classList.remove('done-pop'); void o.work.offsetWidth; o.work.classList.add('done-pop'); };
+    const tap = () => { bounce(); K.audio.fx.ding(); sparks(o.work, (o.colors || [])[0] || '#ffc93c'); };
+    o.work.addEventListener('click', tap);
+    o.work.classList.add('done-tap');
+    bounce();
+    o.place.innerHTML = '';
+    return wait(o.viewMs || 3000).then(() => {
+      if (!o.work.isConnected) return new Promise(() => {});
+      confetti(o.colors || Object.values(K.content.theme.colors).map(c => c.hex));
+      K.voice.great();
+      return wait(900);
+    }).then(() => new Promise(res => {
+      if (!o.place.isConnected) return;
+      o.place.innerHTML = `<div class="done-row"><button class="big done-again" aria-label="再玩一次">${ICON.restart(56)}</button></div>`;
+      o.place.querySelector('.done-again').addEventListener('click', () => {
+        o.work.removeEventListener('click', tap); o.work.classList.remove('done-tap', 'done-pop'); stopFx(); res('replay');
+      });
+    }));
+  }
   // A full-screen picture behind a game (e.g. a forest behind the forest board); null takes it away.
   function backdrop(src) {
     // A fixed layer of its own: iPhone Safari ignores background-attachment:fixed and stretches the
@@ -95,6 +119,6 @@
     return () => { cancel(); btn.removeEventListener('pointerdown', down); };
   }
 
-  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, backdrop, hideWin, initWin, hold };
+  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, finish, backdrop, hideWin, initWin, hold };
   K.games = K.games || {}; // each file in js/games/ adds itself here
 })();

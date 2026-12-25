@@ -3,6 +3,8 @@
      piece(item)  – the 3D block you drag (vector) or the picture (image)
      recess(item) – the shallow slot carved into a board (puzzle)
      hole(item)   – the deep see-through hole in a lid (drop box)
+     jigsaw.piece(src, poly, size) / jigsaw.board(src, polys, size) – a picture cut along polygons;
+       the picture's own transparency keeps the object's outline (jigsaw)
      icon(item, x, y, w) – the item inside an SVG icon (home tiles), as <image> for pictures
      bin(hex)     – a coloured bucket that pieces are sorted into (colour game)
      cup(hex, o)  – a rounded stacking cup, upright or upside down (stacking game)
@@ -162,6 +164,67 @@
     return `<svg viewBox="0 0 ${CUP.w} ${CUP.h}" aria-hidden="true" overflow="visible">${defs}${g}</svg>`;
   };
 
+  // ---- jigsaw: pieces are the picture clipped by a polygon (picture's alpha gives the outer edge) ----
+  let jigN = 0;
+  const bbox = poly => {
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+    const x = Math.min(...xs), y = Math.min(...ys);
+    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  };
+  const pts = poly => poly.map(p => p.join(',')).join(' ');
+  // Give each cut line (the edges two neighbouring pieces share) one jigsaw knob, the same on both
+  // sides, on its middle edge — where the object is. Which way it points depends on the edge, so it
+  // is fixed for a layout.
+  function knobs(polys) {
+    const key = (a, b) => a.join(',') + '|' + b.join(',');
+    const ekey = (a, b) => key(...[a, b].sort((p, q) => p[0] - q[0] || p[1] - q[1]));
+    const owners = {};
+    polys.forEach((P, pi) => P.forEach((a, i) => { const k = ekey(a, P[(i + 1) % P.length]); (owners[k] = owners[k] || []).push(pi); }));
+    const lines = {};                                         // 'i-j' -> shared edges in order along piece i
+    polys.forEach((P, pi) => P.forEach((a, i) => {
+      const k = ekey(a, P[(i + 1) % P.length]), o = owners[k];
+      if (o.length === 2 && o[0] === pi) (lines[o.join('-')] = lines[o.join('-')] || []).push(k);
+    }));
+    const count = {};
+    Object.values(lines).forEach(ks => { count[ks[Math.floor((ks.length - 1) / 2)]] = 2; });
+    const knob = (A, B) => {                                  // points strictly between A and B
+      const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy);
+      if (L < 60) return [];
+      const ux = dx / L, uy = dy / L, s = ((A[0] * 7 + A[1] * 13 + B[0] * 3 + B[1] * 5) % 2) ? 1 : -1;
+      const nx = -uy * s, ny = ux * s;
+      const at = (x, y) => [Math.round(A[0] + ux * x * L + nx * y * L), Math.round(A[1] + uy * x * L + ny * y * L)];
+      // a big, fat tongue like toddler floor puzzles: smooth shoulders, very wide neck, round head
+      const pts = [at(0.22, 0), at(0.28, 0.025), at(0.32, 0.08)];
+      for (let a = 212; a >= -32; a -= 12) pts.push(at(0.5 + 0.25 * Math.cos(a * Math.PI / 180), 0.36 + 0.25 * Math.sin(a * Math.PI / 180)));
+      pts.push(at(0.68, 0.08), at(0.72, 0.025), at(0.78, 0));
+      return pts;
+    };
+    return polys.map(P => P.flatMap((a, i) => {
+      const b = P[(i + 1) % P.length], sorted = [a, b].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      if (count[key(...sorted)] !== 2) return [a];      // only the chosen middle edge of each cut line
+      const mid = knob(sorted[0], sorted[1]);
+      return [a, ...(sorted[0] === a ? mid : mid.slice().reverse())];
+    }));
+  }
+
+  const jigsaw = {
+    bbox, knobs,
+    // one piece, in a box the size of its polygon's bounding box
+    piece(src, poly, size) {
+      const b = bbox(poly), id = 'jig' + (++jigN);
+      return `<svg class="art-jig" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" aria-hidden="true" overflow="visible">` +
+        `<clipPath id="${id}"><polygon points="${pts(poly)}"/></clipPath>` +
+        `<image href="${esc(src)}" width="${size}" height="${size}" clip-path="url(#${id})"/></svg>`;
+    },
+    // the board: the whole object's outline carved in, with faint lines where the pieces meet
+    board(src, polys, size) {
+      const u = `url('${esc(src)}')`;
+      return `<span class="art art-cut">${maskLayer(src, 'cut-shadow')}${maskLayer(src, 'cut-recess')}</span>` +
+        `<svg class="art-jig-lines" viewBox="0 0 ${size} ${size}" style="-webkit-mask-image:${u};mask-image:${u}" aria-hidden="true">` +
+        polys.map(p => `<polygon points="${pts(p)}"/>`).join('') + '</svg>';
+    }
+  };
+
   const isImg = item => item.art && item.art.type === 'image';
   const spec = item => (item.art.type === 'glyph' ? { text: item.art.text } : { shape: item.art.shape });
 
@@ -172,7 +235,7 @@
     icon: (item, x, y, w) => (isImg(item)
       ? `<image href="${esc(item.art.src)}" x="${x}" y="${y}" width="${w}" height="${w}"/>`
       : nest(vec.solid(spec(item), item.color.hex), x, y, w)),
-    bin, cup, CUP,
+    bin, cup, CUP, jigsaw,
     // for composing icons (home tiles) out of vector pieces
     vec, svg, nest, shade, esc
   };

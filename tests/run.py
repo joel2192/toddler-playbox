@@ -27,6 +27,9 @@ problems += [f'stack: unknown item {i}' for i in games['stack'].get('say', []) i
 problems += [f'stack: missing picture {c[k]}' for c in games['stack']['cups'] for k in ('up', 'down') if k in c and not os.path.exists(os.path.join(ROOT, c[k]))]
 problems += [f'order: no settings for {g}' for g in games['order'] if g not in games]
 problems += [f'puzzle {k}: missing background {st["background"]}' for k, st in games['puzzle']['sets'].items() if 'background' in st and not os.path.exists(os.path.join(ROOT, st['background']))]
+jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
+problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
+problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
 print('content ok', not problems, problems)
 if problems: sys.exit(1)
 
@@ -107,6 +110,29 @@ try:
     pg.wait_for_timeout(500)
     print('stack win', pg.locator('#win.on').count(), 'tower', pg.locator('.sk-cup:not(.ghost)').count()==4)
     pg.wait_for_timeout(1500); pg.click('#replay'); pg.wait_for_timeout(300)
+    # jigsaw: a piece dropped on the wrong part of the board is rejected, then all pieces win
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=jigsaw]'); pg.wait_for_timeout(500)
+    n_jg = games['jigsaw']['pieces']
+    print('jigsaw pieces', pg.locator('.jg-tray .piece').count()==n_jg, 'cut along outline', pg.locator('.jg-tray .piece clipPath polygon').count()==n_jg,
+          'knobs', pg.evaluate("Math.max(...[...document.querySelectorAll('.jg-tray polygon')].map(p=>p.getAttribute('points').split(' ').length))") > 20)
+    pc=pg.locator('.jg-tray .piece').first; pid=pc.get_attribute('data-id')
+    # the slot farthest from this piece's own place
+    far = pg.evaluate(f"""(()=>{{const own=document.querySelector('.jg-slot[data-id="{pid}"]').getBoundingClientRect();
+      return [...document.querySelectorAll('.jg-slot')].map(s=>{{const r=s.getBoundingClientRect();return [s.dataset.id,Math.hypot(r.x-own.x,r.y-own.y)]}}).sort((a,b)=>b[1]-a[1])[0][0]}})()""")
+    drag(pg, pc, pg.locator(f'.jg-slot[data-id="{far}"]')); pg.wait_for_timeout(500)
+    wrong_ok = pg.locator('.jg-tray .piece').count()==n_jg
+    for _ in range(4):
+        if not pg.locator('.jg-tray .piece').count(): break
+        pc=pg.locator('.jg-tray .piece').first; pid=pc.get_attribute('data-id')
+        drag(pg, pc, pg.locator(f'.jg-slot[data-id="{pid}"]')); pg.wait_for_timeout(300)
+    pg.wait_for_timeout(500)
+    print('jigsaw wrong rejected', wrong_ok, 'whole picture', pg.locator('.jg-whole').count()==1, 'no overlay', pg.locator('#win.on').count()==0)
+    pg.evaluate('window.__log=[]'); pg.click('.jg-pic'); pg.wait_for_timeout(300)
+    print('jigsaw picture bounces on tap', pg.locator('.jg-pic.done-pop').count()==1)
+    pg.wait_for_selector('.done-again', timeout=8000); pg.wait_for_timeout(600)
+    print('jigsaw replay button after a look', True)
+    pg.click('.done-again'); pg.wait_for_timeout(500)
+    print('jigsaw next picture', pg.locator('.jg-tray .piece').count()==n_jg and pg.locator('.jg-whole').count()==0)
     # animal tapping: six animals, tapping one says its name
     hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=animals]'); pg.wait_for_timeout(300)
     pg.evaluate('window.__log=[]'); pg.click('.at[data-id=cow]'); pg.wait_for_timeout(400)

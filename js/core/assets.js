@@ -31,6 +31,9 @@
       }
     }
     K.content = { theme, games, sounds };
+    // A game may name a data file of its own in games.json ("data": "path.json"); it is loaded here.
+    await Promise.all(Object.values(games).filter(g => g && typeof g.data === 'string')
+      .map(g => getJSON(g.data).then(d => { g.dataFile = d; })));
   }
 
   const item = id => {

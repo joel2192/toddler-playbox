@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "numbers", "animals"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000,
 
@@ -30,6 +30,23 @@
     "greatDelayMs": 600
   },
 
+  "jigsaw": {
+    "label": "拼拼圖",
+    "data": "img/jigsaw/layouts.json",
+    "pieces": 3,
+    "icon": "whale",
+    "snap": 0.3,
+    "trayScale": 0.75,
+    "viewMs": 1000,
+    "pictures": [
+      { "item": "pic-house",      "layout": "house" },
+      { "item": "pic-car",        "layout": "car" },
+      { "item": "pic-elephant",   "layout": "elephant" },
+      { "item": "pic-whale",      "layout": "whale" },
+      { "item": "pic-train",      "layout": "train" },
+      { "item": "pic-apple-tree", "layout": "apple-tree" }
+    ]
+  },
   "animals": {
     "label": "動物按按看",
     "items": ["cow", "pig", "dog", "cat", "duck", "sheep"]
