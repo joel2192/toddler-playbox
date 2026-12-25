@@ -42,9 +42,9 @@ try:
     pg.screenshot(path='/tmp/a1.png')
     # puzzle
     pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200)
-    print('second level shows boards', pg.locator('.choice').count()==5)
+    print('second level shows boards', pg.locator('.choice').count()==6)
     pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
-    for mode in ['num','abc','shape','animal','fruit']:
+    for mode in ['num','abc','shape','animal','fruit','vehicle']:
         hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200); pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(300)
         for _ in range(12):   # never loop forever if a drop stops working
             if not pg.locator('.tray .piece').count(): break

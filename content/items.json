@@ -33,5 +33,11 @@
   { "id": "grapes", "label": { "zh": "葡萄", "en": "grapes" }, "color": "purple", "art": { "type": "image", "src": "img/fruits/grapes.png" } },
   { "id": "orange", "label": { "zh": "橘子", "en": "orange" }, "color": "orange", "art": { "type": "image", "src": "img/fruits/orange.png" } },
   { "id": "strawberry", "label": { "zh": "草莓", "en": "strawberry" }, "color": "red", "art": { "type": "image", "src": "img/fruits/strawberry.png" } },
-  { "id": "watermelon", "label": { "zh": "西瓜", "en": "watermelon" }, "color": "green", "art": { "type": "image", "src": "img/fruits/watermelon.png" } }
+  { "id": "watermelon", "label": { "zh": "西瓜", "en": "watermelon" }, "color": "green", "art": { "type": "image", "src": "img/fruits/watermelon.png" } },
+  { "id": "car", "label": { "zh": "汽車", "en": "car" }, "color": "red", "art": { "type": "image", "src": "img/vehicles/car.png" } },
+  { "id": "bus", "label": { "zh": "公車", "en": "bus" }, "color": "yellow", "art": { "type": "image", "src": "img/vehicles/bus.png" } },
+  { "id": "train", "label": { "zh": "火車", "en": "train" }, "color": "green", "art": { "type": "image", "src": "img/vehicles/train.png" } },
+  { "id": "plane", "label": { "zh": "飛機", "en": "plane" }, "color": "blue", "art": { "type": "image", "src": "img/vehicles/plane.png" } },
+  { "id": "boat", "label": { "zh": "船", "en": "boat" }, "color": "blue", "art": { "type": "image", "src": "img/vehicles/boat.png" } },
+  { "id": "fire-truck", "label": { "zh": "消防車", "en": "fire truck" }, "color": "red", "art": { "type": "image", "src": "img/vehicles/fire-truck.png" } }
 ]
