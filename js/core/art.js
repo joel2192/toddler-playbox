@@ -3,7 +3,6 @@
      piece(item)  – the 3D block you drag (vector) or the picture (image)
      recess(item) – the shallow slot carved into a board (puzzle)
      hole(item)   – the deep see-through hole in a lid (drop box)
-     shadow(item) – the item's dark silhouette (shadow matching)
      icon(item, x, y, w) – the item inside an SVG icon (home tiles), as <image> for pictures
      bin(hex)     – a coloured bucket that pieces are sorted into (colour game)
      cup(hex, o)  – a rounded stacking cup, upright or upside down (stacking game)
@@ -170,11 +169,9 @@
     piece: (item, o = {}) => (isImg(item) ? img.piece(item.art, o) : svg(vec.solid(spec(item), item.color.hex, o))),
     recess: item => (isImg(item) ? img.recess(item.art) : svg(vec.recess(spec(item)))),
     hole: item => (isImg(item) ? img.hole(item.art) : svg(vec.hole(spec(item)))),
-    shadow: item => (isImg(item) ? `<span class="art art-cut">${maskLayer(item.art.src, 'cut-silhouette')}</span>`
-      : svg(vec.solid(spec(item), '#3d4e66'))),
-    icon: (item, x, y, w, o = {}) => (isImg(item)
-      ? `<image href="${esc(item.art.src)}" x="${x}" y="${y}" width="${w}" height="${w}"${o.shadow ? ' filter="url(#silhouette)"' : ''}/>`
-      : nest(vec.solid(spec(item), o.shadow ? '#3d4e66' : item.color.hex), x, y, w)),
+    icon: (item, x, y, w) => (isImg(item)
+      ? `<image href="${esc(item.art.src)}" x="${x}" y="${y}" width="${w}" height="${w}"/>`
+      : nest(vec.solid(spec(item), item.color.hex), x, y, w)),
     bin, cup, CUP,
     // for composing icons (home tiles) out of vector pieces
     vec, svg, nest, shade, esc

@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "shadow", "numbers", "animals"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "numbers", "animals"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000,
 
@@ -25,12 +25,6 @@
     "greatDelayMs": 600
   },
 
-  "shadow": {
-    "label": "影子配對",
-    "items": ["cow", "pig", "dog", "cat", "duck", "sheep"],
-    "perRound": 3,
-    "greatPauseMs": 1000
-  },
   "animals": {
     "label": "動物按按看",
     "items": ["cow", "pig", "dog", "cat", "duck", "sheep"]

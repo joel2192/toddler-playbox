@@ -6,7 +6,6 @@
 - 形狀投投盒：把形狀投進盒子的洞，會掉下去
 - 顏色分一分：把拼片放進同顏色的桶子
 - 疊杯子：杯子由大到小倒過來疊成塔
-- 影子配對：把動物拖到牠的影子上（影子由圖片外形自動產生）
 - 動物按按看：按動物，牠會跳一下並唸出名字
 - 數字按按看：按數字，播放家長錄的唸法
 
@@ -36,7 +35,7 @@ js/core/
   audio.js            所有聲音
   touch.js            多指拖曳、防誤觸
   ui.js               結束畫面、紙片、火花、圖示
-js/games/             puzzle.js、dropbox.js、colors.js、stack.js、shadow.js、numbers.js、animals.js
+js/games/             puzzle.js、dropbox.js、colors.js、stack.js、numbers.js、animals.js
 js/app.js             首頁、切換遊戲、記住進度
 tests/run.py          自動測試（含圖片拼片）
 ```
