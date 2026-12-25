@@ -63,12 +63,21 @@
     live = [];
     Object.values(el).forEach(a => { try { a.pause(); } catch (e) {} });
     clearTimeout(sayTimer);
+    if (sayDone) { const f = sayDone; sayDone = null; f(); }
     try { speechSynthesis.cancel(); } catch (e) {}
   }
 
   // Play a loaded recording. Resolves when it ends.
+  // iPhone/iPad can pause the audio engine after speech synthesis ('interrupted'), which used to
+  // make the next recording (often "great" right after a spoken word) silent: wake it up first.
   function play(name) {
     stopVoice();
+    if (ac && buf[name] && ac.state !== 'running') {
+      return Promise.race([ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 400))]).then(() => start(name));
+    }
+    return start(name);
+  }
+  function start(name) {
     return new Promise(res => {
       const done = () => res();
       if (running() && buf[name]) {
@@ -118,11 +127,14 @@
     });
   }
   // say([[text, lang], ...]) speaks each part in turn. Resolves when all are done.
+  let sayDone = null;
   function say(parts) {
     stopVoice();
     return new Promise(res => {
+      sayDone = res;                      // stopVoice() resolves it, so nothing waits forever
       sayTimer = setTimeout(async () => {
         for (const [t, l] of parts) await speakOne(t, l || 'zh-TW');
+        if (sayDone === res) sayDone = null;
         res();
       }, 80);
     });
