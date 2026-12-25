@@ -51,8 +51,10 @@
   }
 
   // Which of nodes contains the point (x, y)?
-  function hit(nodes, x, y) {
-    for (const n of nodes) { const b = n.getBoundingClientRect(); if (x > b.left && x < b.right && y > b.top && y < b.bottom) return n; }
+  // hit(nodes, x, y, above): the node under (x, y). above (0–1) also counts the space right above
+  // each node, as a part of its height — e.g. letting go over a bucket's opening.
+  function hit(nodes, x, y, above = 0) {
+    for (const n of nodes) { const b = n.getBoundingClientRect(); if (x > b.left && x < b.right && y > b.top - b.height * above && y < b.bottom) return n; }
     return null;
   }
 

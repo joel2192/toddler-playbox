@@ -79,6 +79,10 @@ try:
     pc=pg.locator('.tray .piece').first; col=pc.get_attribute('data-id').split('@')[1]
     drag(pg,pc,pg.locator(f'.cs-bin:not([data-color="{col}"])').first); pg.wait_for_timeout(400)
     print('colors wrong bin rejected', pg.locator('.tray .piece').count()==total)
+    # letting go just above the right bucket's opening also counts
+    pc=pg.locator('.tray .piece').first; col=pc.get_attribute('data-id').split('@')[1]; bb=pg.locator(f'.cs-bin[data-color="{col}"]').bounding_box(); a=pc.bounding_box()
+    pg.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2); pg.mouse.down(); pg.mouse.move(bb['x']+bb['width']/2, bb['y']-bb['height']*0.4, steps=6); pg.mouse.up(); pg.wait_for_timeout(600)
+    print('colors drop above bucket counts', pg.locator('.tray .piece').count()==total-1)
     pg.screenshot(path='/tmp/a6a.png')
     while pg.locator('.tray .piece:not([data-busy])').count():
         pc=pg.locator('.tray .piece:not([data-busy])').first; col=pc.get_attribute('data-id').split('@')[1]

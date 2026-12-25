@@ -47,6 +47,7 @@
     "colors": ["red", "yellow", "blue"],
     "shapes": ["circle", "square", "tri", "star", "heart", "hex"],
     "perColor": 3,
+    "dropAbove": 0.8,
     "greatPauseMs": 1000
   },
 

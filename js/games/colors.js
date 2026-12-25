@@ -57,7 +57,8 @@
       const stopDrag = K.drag(tray, {
         onDrop(p, info) {
           const s = piece(p.dataset.id);
-          const bin = K.hit(binsEl.querySelectorAll('.cs-bin'), info.cx, info.cy);
+          // letting go over a bucket (above its opening) counts too
+          const bin = K.hit(binsEl.querySelectorAll('.cs-bin'), info.cx, info.cy, cfg.dropAbove || 0);
           if (!bin) return false;
           if (bin.dataset.color !== s.color.key) { A.fx.no(); return 'shake'; }
 
