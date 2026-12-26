@@ -1,4 +1,4 @@
-import subprocess, time, sys, os
+import subprocess, time, sys, os, shutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8765','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -39,7 +39,7 @@ if problems: sys.exit(1)
 
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+    b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     pg=b.new_page(viewport={'width':820,'height':1100})
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m: m.type=='error' and errs.append(m.text))
@@ -52,9 +52,9 @@ try:
     pg.screenshot(path='/tmp/a1.png')
     # puzzle
     pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200)
-    print('second level shows boards', pg.locator('.choice').count()==9)
+    print('second level shows boards', pg.locator('.choice').count()==len(games['puzzle']['setOrder']))
     pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
-    for mode in ['num','abc','shape','animal','forest','ocean','dino','fruit','vehicle']:
+    for mode in ['num'] + [mode for mode in games['puzzle']['setOrder'] if mode != 'num']:
         hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200); pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(300)
         for _ in range(12):   # never loop forever if a drop stops working
             if not pg.locator('.tray .piece').count(): break
@@ -151,7 +151,7 @@ try:
     b.close()
 
     # ---- parent mode: gate, record a word with a fake microphone, the game uses it, it survives a reload ----
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required',
+    b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required',
         '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
     ctx=b.new_context(viewport={'width':820,'height':1100}); ctx.grant_permissions(['microphone'],origin='http://localhost:8765')
     pg=ctx.new_page(); errs=[]
@@ -191,7 +191,7 @@ try:
     b.close()
 
     # ---- phone: every game plays "great" when done, every screen fits, boards rotate, scenery, drop box ----
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+    b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     pg=b.new_page(viewport={'width':390,'height':844}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
@@ -266,7 +266,7 @@ try:
 
     # ---- image art: swap one item to a picture and check it renders and plays ----
     import json
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':820,'height':1100}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
@@ -287,7 +287,7 @@ try:
     b.close()
 
     # ---- touch: two fingers at once, and the guard against accidental gestures ----
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':820,'height':1100},has_touch=True)
     pg=ctx.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))

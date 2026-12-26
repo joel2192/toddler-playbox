@@ -12,22 +12,22 @@
 
 ## 1. 動物（聽聲音找東西、動物拼板、動物按按看共用）
 
-已確認：6 張透明 PNG。
+已確認：64 張透明 PNG，六個主題。
 
-資料夾：`img/animals/`，正方形 512 × 512。
+資料夾：`img/animals/`，512 × 512。已登記至 `content/items.json`；六個主題已更新至動物拼板設定。動物按按看維持原六隻，擴充錄音另行處理。
 
-| 檔名 | 動物 |
-|---|---|
-| cow | 牛 |
-| pig | 豬 |
-| dog | 狗 |
-| cat | 貓 |
-| duck | 鴨子 |
-| sheep | 羊 |
+| 分類 | 數量 | 動物（檔名） |
+|---|---:|---|
+| 農場 | 12 | 牛 (`cow`)、豬 (`pig`)、狗 (`dog`)、貓 (`cat`)、鴨子 (`duck`)、羊 (`sheep`)、雞 (`chicken`)、馬 (`horse`)、驢子 (`donkey`)、鵝 (`goose`)、羊駝 (`alpaca`)、水牛 (`water-buffalo`) |
+| 森林 | 12 | 熊 (`bear`)、狐狸 (`fox`)、鹿 (`deer`)、松鼠 (`squirrel`)、兔子 (`rabbit`)、貓頭鷹 (`owl`)、鸚鵡 (`parrot`)、猴子 (`monkey`)、老虎 (`tiger`)、熊貓 (`panda`)、浣熊 (`raccoon`)、刺蝟 (`hedgehog`) |
+| 海洋 | 12 | 鯨魚 (`whale`)、海豚 (`dolphin`)、鯊魚 (`shark`)、章魚 (`octopus`)、海龜 (`sea-turtle`)、螃蟹 (`crab`)、小丑魚 (`clownfish`)、河豚 (`pufferfish`)、海馬 (`seahorse`)、水母 (`jellyfish`)、海星 (`starfish`)、龍蝦 (`lobster`) |
+| 非洲草原 | 8 | 大象 (`elephant`)、獅子 (`lion`)、長頸鹿 (`giraffe`)、斑馬 (`zebra`)、犀牛 (`rhino`)、河馬 (`hippo`)、獵豹 (`cheetah`)、鴕鳥 (`ostrich`) |
+| 極地 | 8 | 北極熊 (`polar-bear`)、企鵝 (`penguin`)、海豹 (`seal`)、海象 (`walrus`)、北極狐 (`arctic-fox`)、馴鹿 (`reindeer`)、白鯨 (`beluga`)、麝牛 (`musk-ox`) |
+| 史前生物 | 12 | 暴龍 (`tyrannosaurus`)、三角龍 (`triceratops`)、腕龍 (`brachiosaurus`)、劍龍 (`stegosaurus`)、甲龍 (`ankylosaurus`)、猛獁象 (`mammoth`)、迅猛龍 (`velociraptor`)、棘龍 (`spinosaurus`)、翼龍 (`pteranodon`)、雙冠龍 (`dilophosaurus`)、劍齒虎 (`smilodon`)、蛇頸龍 (`plesiosaurus`) |
 
-拼板會用圖的外形自動挖凹槽，所以：
-- 外形要是一整塊，中間不要有鏤空。
-- 不要有太細的尖角或細線，例如細尾巴、鬍鬚。
+副櫛龍（`parasaurolophus`）保留舊檔及 item id 供既有存檔相容，不列入 64 隻主動物池。
+
+拼板以透明度建立凹槽：主體為一體、無獨立碎片；長尾依物種保留，適度加粗並維持清楚輪廓。
 
 ## 2. 水果拼板
 
