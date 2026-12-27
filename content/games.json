@@ -18,8 +18,8 @@
       "forest": {"label": "森林動物", "feedback": "say-zh", "rotate": true, "background": "img/backgrounds/forest-portrait.png", "items": ["bear", "fox", "deer", "squirrel", "rabbit", "owl", "parrot", "monkey", "tiger", "panda", "raccoon", "hedgehog"]},
       "ocean": {"label": "海洋動物", "feedback": "say-zh", "rotate": true, "background": "img/backgrounds/ocean-portrait.png", "items": ["whale", "dolphin", "shark", "octopus", "sea-turtle", "crab", "clownfish", "pufferfish", "seahorse", "jellyfish", "starfish", "lobster"]},
       "dino": {"label": "史前生物", "feedback": "say-zh", "rotate": true, "background": "img/backgrounds/dinosaur-portrait.png", "items": ["tyrannosaurus", "triceratops", "brachiosaurus", "stegosaurus", "ankylosaurus", "mammoth", "velociraptor", "spinosaurus", "pteranodon", "dilophosaurus", "smilodon", "plesiosaurus"]},
-      "savanna": {"label": "非洲草原", "feedback": "say-zh", "rotate": true, "items": ["elephant", "lion", "giraffe", "zebra", "rhino", "hippo", "cheetah", "ostrich"]},
-      "polar": {"label": "極地動物", "feedback": "say-zh", "rotate": true, "items": ["polar-bear", "penguin", "seal", "walrus", "arctic-fox", "reindeer", "beluga", "musk-ox"]}
+      "savanna": {"label": "非洲草原", "feedback": "say-zh", "rotate": true, "items": ["elephant", "lion", "giraffe", "zebra", "rhino", "hippo", "cheetah", "ostrich"], "background": "img/backgrounds/savanna-portrait.png"},
+      "polar": {"label": "極地動物", "feedback": "say-zh", "rotate": true, "items": ["polar-bear", "penguin", "seal", "walrus", "arctic-fox", "reindeer", "beluga", "musk-ox"], "background": "img/backgrounds/polar-portrait.png"}
     },
     "knob": false,
     "greatPauseMs": 1000

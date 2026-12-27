@@ -12,7 +12,8 @@
 - 沿用 D2 的圓潤輪廓、自然鮮明配色、霧面大色塊及克制的柔和光影。不使用完整 3D 渲染、過度粉彩化或高對比細節。
 - 可動元件是視覺主角：背景靠構圖、留白及較低明暗對比保持次要層級，不以弱化整體風格來換取低干擾。
 - 森林背景採天空藍、自然草綠與暖色樹幹；樹木集中兩側下方，左右高度略有變化，中央留白。背景不放動物、文字或易被誤認為可操作元件的物件。
-- 手機直向背景已定案四款（皆為 941 × 1672，約 9:16）：[森林](img/backgrounds/forest-portrait.png)、[農場](img/backgrounds/farm-portrait.png)、[海洋](img/backgrounds/ocean-portrait.png)、[恐龍](img/backgrounds/dinosaur-portrait.png)。各款維持相同留白比例、圓潤輪廓與視覺重量；農場以穀倉與木柵欄、海洋以海草與珊瑚、恐龍以蘇鐵、蕨類與遠山辨識主題。以手機直向遊戲版面預覽確認構圖後定案；遊戲整合另行處理。
+- 手機直向背景已定案六款（皆為 941 × 1672，約 9:16）：[森林](img/backgrounds/forest-portrait.png)、[農場](img/backgrounds/farm-portrait.png)、[海洋](img/backgrounds/ocean-portrait.png)、[恐龍](img/backgrounds/dinosaur-portrait.png)、[非洲草原](img/backgrounds/savanna-portrait.png)、[極地](img/backgrounds/polar-portrait.png)。各款維持相同留白比例、圓潤輪廓與視覺重量，並已登記至對應動物拼板。
+- 主題需透過景觀與自然配色辨識，不只換色：農場取消森林式樹景，採放大的穀倉、木柵欄、農田與暖嫩綠草地；海洋以海草與珊瑚、恐龍以蘇鐵與遠山、非洲草原以金合歡及金黃草地、極地以淺藍雪山與雪地區分。所有景物維持兩側下方位置和低干擾，中央保持留白。
 
 ## 動物與水果
 
