@@ -31,19 +31,23 @@
 
 ## 2. 水果拼板
 
-已確認：6 張透明 PNG。
+已確認 12 張透明 PNG，每局隨機抽 6 種。
 
 資料夾：`img/fruits/`，512 × 512，外形規則同上。
 
 蘋果 apple、香蕉 banana、草莓 strawberry、葡萄 grapes、西瓜 watermelon（整顆）、橘子 orange
 
+鳳梨 pineapple、芒果 mango、藍莓 blueberry、櫻桃 cherries、西洋梨 pear、火龍果 dragon-fruit
+
 ## 3. 交通工具拼板
 
-已確認：6 張透明 PNG。
+已確認 12 張透明 PNG，每局隨機抽 6 種。
 
 資料夾：`img/vehicles/`，512 × 512，側面，外形規則同上。
 
 汽車 car、公車 bus、火車 train、飛機 plane、船 boat、消防車 fire-truck
+
+挖土機 excavator、拖拉機 tractor、水泥攪拌車 cement-mixer、砂石車 dump-truck、機車 scooter、拖吊車 tow-truck
 
 ## 4. 物件輪廓拼圖
 
