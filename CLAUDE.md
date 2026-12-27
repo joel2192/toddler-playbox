@@ -47,6 +47,7 @@
   feat 新功能、fix 修 bug、style 外觀、refactor 整理程式、asset 錄音圖片、docs 文件、test 測試、chore 其他。
   需要時在下面空一行列出細節。
 - 改完先跑 `python3 tests/run.py`（需要 playwright 和 Chrome），全部通過才 commit。
+- 素材更新例外（使用者已同意）：若完整瀏覽器測試因環境缺少 Chrome 等原因無法執行，先完成素材品質、內容及可用的靜態／載入檢查；通過後可先 commit、push 到開發分支，並註記待補測。若測試本身執行後失敗，仍須先修正，不適用此例外。素材仍須經使用者確認；不直接發布到 main。
 - 分支：
   - `main`：給小孩玩的穩定版本，GitHub Pages 從這裡發布。
   - `develop`：整合中的版本，所有功能先合併到這裡。
