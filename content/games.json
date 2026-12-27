@@ -46,7 +46,13 @@
       { "item": "pic-elephant",   "layout": "elephant" },
       { "item": "pic-whale",      "layout": "whale" },
       { "item": "pic-train",      "layout": "train" },
-      { "item": "pic-apple-tree", "layout": "apple-tree" }
+      { "item": "pic-apple-tree", "layout": "apple-tree" },
+      {"item": "pic-airplane", "layout": "airplane"},
+      {"item": "pic-ship", "layout": "ship"},
+      {"item": "pic-excavator", "layout": "excavator"},
+      {"item": "pic-giraffe", "layout": "giraffe"},
+      {"item": "pic-triceratops", "layout": "triceratops"},
+      {"item": "pic-windmill", "layout": "windmill"}
     ]
   },
   "animals": {

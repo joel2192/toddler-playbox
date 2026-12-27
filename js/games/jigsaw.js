@@ -4,7 +4,7 @@
    clipped by its polygon, so the outer edge follows the object, not a square.
    The board shows the object's outline carved in with faint lines where the pieces meet.
    A piece dropped near its own place snaps in; anywhere else on the board it shakes back.
-   Shared edges get jigsaw knobs (Kid.art.jigsaw.knobs). When the picture is whole it stays on screen
+   Shared edges get jigsaw knobs (Kid.art.jigsaw.knobs) unless the layout already includes them. When the picture is whole it stays on screen
    to be looked at and tapped (Kid.ui.finish), then confetti, "great" and a replay button. */
 (function () {
   const K = window.Kid, ART = K.art, A = K.audio, U = K.ui, V = K.voice, J = ART.jigsaw;
@@ -12,8 +12,15 @@
   const cfg = () => K.content.games.jigsaw;
   const data = () => cfg().dataFile;
   const cut = {};                                        // layout|n -> polygons with knobs
-  const polys = (layout, n) => cut[layout + '|' + n] ||
-    (cut[layout + '|' + n] = J.knobs(data().items[layout].layouts[String(n)].map(p => p.polygon)));
+  const polys = (layout, n) => {
+    const key = layout + '|' + n;
+    if (!cut[key]) {
+      const entry = data().items[layout];
+      const polygons = entry.layouts[String(n)].map(p => p.polygon);
+      cut[key] = entry.precut ? polygons : J.knobs(polygons);
+    }
+    return cut[key];
+  };
   const src = pic => K.assets.item(pic.item).art.src;
 
   // Home icon: a picture (jigsaw.icon in games.json) put together, its last piece lifted out and turned.
