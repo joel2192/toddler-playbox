@@ -105,6 +105,8 @@ body.at-exploring .bar button{pointer-events:auto}
 .at.go{z-index:2}
 .at.go .at-art{animation:hop .6s ease}
 .at-next{position:absolute;right:16px;top:14px;z-index:11}
+.at-map{transition:opacity .2s}
+.at-map.at-wait{opacity:0}
 @media (orientation:landscape){.at-map{align-self:center}}
 
 /* ---- jigsaw ---- */

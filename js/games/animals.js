@@ -73,6 +73,15 @@
       next.addEventListener('click', advance);
       render();
 
+      // Show the map only once the scenery and this page's animals are ready, so nothing pops in one by one
+      // (with a time limit, so a slow picture never leaves the screen empty). Then warm up the other pages.
+      const pics = [view.querySelector('.at-bg'), ...animals.querySelectorAll('img')];
+      const ready = img => (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
+      map.classList.add('at-wait');
+      Promise.race([Promise.all(pics.map(ready)), new Promise(r => setTimeout(r, 1500))])
+        .then(() => map.classList.remove('at-wait'));
+      set.pages.forEach((pg, i) => { if (i !== page) pg.forEach(([id]) => { const im = new Image(); im.src = K.assets.item(id).art.src; ready(im); }); });
+
       return {
         state: () => ({ mode, page }),
         unmount() {
