@@ -246,7 +246,7 @@ try:
         print(f'{name}: great plays when done', ok, [] if ok else log[-4:])
     # 2. every screen fits one phone screen without scrolling
     bad=[]
-    for r,m in [('home',None),('choose:puzzle',None)]+[('puzzle',k) for k in games['puzzle']['setOrder']]+[(g,None) for g in games['order'] if g!='puzzle']:
+    for r,m in [('home',None),('choose:puzzle',None)]+[('puzzle',k) for k in games['puzzle']['setOrder']]+[('animals',k) for k in games['animals']['setOrder']]+[(g,None) for g in games['order'] if g not in ('puzzle','animals')]:
         start(r if r!='choose:puzzle' else 'home', m)
         if r=='choose:puzzle': pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(300)
         if not fits(): bad.append(m or r)
