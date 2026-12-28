@@ -22,7 +22,7 @@ for k, st in games['puzzle']['sets'].items():
     if st.get('rotate') and len(st['items']) < games['puzzle']['perBoard']: problems.append(f'puzzle board {k} rotates but has fewer than perBoard pieces')
     problems += [f'puzzle {k}: unknown item {i}' for i in st['items'] if i not in items]
 if games['puzzle']['perBoard'] > 6: problems.append('puzzle perBoard is more than 6')
-problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers', 'animals') for i in games[g]['items'] if i not in items]
+problems += [f'{g}: unknown item {i}' for g in ('dropbox', 'numbers') for i in games[g]['items'] if i not in items]
 problems += [f'stack: unknown item {i}' for i in games['stack'].get('say', []) if i not in items]
 problems += [f'stack: missing picture {c[k]}' for c in games['stack']['cups'] for k in ('up', 'down') if k in c and not os.path.exists(os.path.join(ROOT, c[k]))]
 problems += [f'order: no settings for {g}' for g in games['order'] if g not in games]
@@ -31,6 +31,23 @@ problems += [f'manifest: missing icon {i["src"]}' for i in man['icons'] if not o
 problems += [f'manifest: no {k}' for k in ('name', 'start_url', 'display', 'icons') if k not in man]
 problems += ['index.html: no manifest / apple-touch-icon link' for t in ['rel="manifest"', 'rel="apple-touch-icon"'] if t not in open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()]
 problems += [f'puzzle {k}: missing background {st["background"]}' for k, st in games['puzzle']['sets'].items() if 'background' in st and not os.path.exists(os.path.join(ROOT, st['background']))]
+# Exploration maps share the exact animal pool with puzzle themes.
+acfg=games['animals']
+for k in acfg['setOrder']:
+    st=acfg['sets'][k]; pages=st['pages']; ids=[p[0] for page in pages for p in page]
+    expected=games['puzzle']['sets'][k]['items']
+    if set(ids)!=set(expected): problems.append(f'animals {k}: missing, duplicate or foreign animals')
+    if any(len(page)!=8 or len({p[0] for p in page})!=8 for page in pages): problems.append(f'animals {k}: bad page size')
+    if not os.path.isfile(os.path.join(ROOT,st['background'])): problems.append(f'animals {k}: missing map')
+    for page in pages:
+        rects=[]
+        for i,x,y,w in page:
+            h=w*941/1672; rect=(x-w/2,y-h/2,x+w/2,y+h/2)
+            if not all(0<=v<=100 for v in rect): problems.append(f'animals {k}: {i} outside map')
+            for other,r in rects:
+                if rect[0]<r[2] and r[0]<rect[2] and rect[1]<r[3] and r[1]<rect[3]: problems.append(f'animals {k}: {i} overlaps {other}')
+            rects.append((i,rect))
+
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
@@ -137,11 +154,25 @@ try:
     print('jigsaw replay button after a look', True)
     pg.click('.done-again'); pg.wait_for_timeout(500)
     print('jigsaw next picture', pg.locator('.jg-tray .piece').count()==n_jg and pg.locator('.jg-whole').count()==0)
-    # animal tapping: six animals, tapping one says its name
-    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=animals]'); pg.wait_for_timeout(300)
+    # Animal exploration: choose a habitat, tap unframed animal sprites and browse every page.
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go="choose:animals"]'); pg.wait_for_timeout(250)
+    assert pg.locator('.choice').count()==len(acfg['setOrder'])
+    pg.click('[data-mode=animal]'); pg.wait_for_timeout(300)
+    assert pg.locator('.at').count()==8
+    assert pg.locator('.at-bg').evaluate('im=>im.complete && im.naturalWidth>0')
+    assert pg.locator('.at').first.evaluate("b=>getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)' && getComputedStyle(b).boxShadow==='none'")
     pg.evaluate('window.__log=[]'); pg.click('.at[data-id=cow]'); pg.wait_for_timeout(400)
-    print('animals 6', pg.locator('.at').count()==6, 'cow says 牛', 'say:牛' in pg.evaluate('window.__log'))
+    assert 'say:牛' in pg.evaluate('window.__log')
+    for k in acfg['setOrder']:
+        hold(pg, '#home'); pg.click('[data-go="choose:animals"]'); pg.click(f'[data-mode={k}]')
+        for page in acfg['sets'][k]['pages']:
+            assert pg.locator('.at').evaluate_all('bs=>bs.map(b=>b.dataset.id)')==[p[0] for p in page]
+            assert pg.locator('.at-bg').evaluate('im=>im.decode().then(()=>im.naturalWidth===941)')
+            pg.click('.at-next'); pg.wait_for_timeout(150)
+        assert pg.locator('.at-map').get_attribute('data-page')=='0'
+    print('animal exploration all habitats, pages, voices and unframed sprites',True)
     hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
+    assert not pg.locator('body.at-exploring').count() and not pg.locator('#view.at-map-view').count()
     print('numbers 1-9', pg.locator('.nb').count()==9)
     for n in (0, 2, 5, 8): pg.locator('.nb').nth(n).click(); pg.wait_for_timeout(300)
     print('nine says 九', 'say:九' in pg.evaluate('window.__log'))

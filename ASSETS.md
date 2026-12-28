@@ -12,20 +12,20 @@
 
 ## 1. 動物（聽聲音找東西、動物拼板、動物按按看共用）
 
-已確認：64 張透明 PNG，六個主題。
+六個主題共 72 張透明 PNG（原已確認 64 張；本次新增 8 張，已確認可提交開發分支）。
 
-資料夾：`img/animals/`，512 × 512。已登記至 `content/items.json`；六個主題已更新至動物拼板設定。動物按按看維持原六隻，擴充錄音另行處理。
+資料夾：`img/animals/`，512 × 512。已登記至 `content/items.json`；六個主題已更新至動物拼板設定。動物按按看以六張獨立探索地圖分頁使用全部 72 隻，擴充錄音另行處理。
 
 | 分類 | 數量 | 動物（檔名） |
 |---|---:|---|
 | 農場 | 12 | 牛 (`cow`)、豬 (`pig`)、狗 (`dog`)、貓 (`cat`)、鴨子 (`duck`)、羊 (`sheep`)、雞 (`chicken`)、馬 (`horse`)、驢子 (`donkey`)、鵝 (`goose`)、羊駝 (`alpaca`)、水牛 (`water-buffalo`) |
 | 森林 | 12 | 熊 (`bear`)、狐狸 (`fox`)、鹿 (`deer`)、松鼠 (`squirrel`)、兔子 (`rabbit`)、貓頭鷹 (`owl`)、鸚鵡 (`parrot`)、猴子 (`monkey`)、老虎 (`tiger`)、熊貓 (`panda`)、浣熊 (`raccoon`)、刺蝟 (`hedgehog`) |
 | 海洋 | 12 | 鯨魚 (`whale`)、海豚 (`dolphin`)、鯊魚 (`shark`)、章魚 (`octopus`)、海龜 (`sea-turtle`)、螃蟹 (`crab`)、小丑魚 (`clownfish`)、河豚 (`pufferfish`)、海馬 (`seahorse`)、水母 (`jellyfish`)、海星 (`starfish`)、龍蝦 (`lobster`) |
-| 非洲草原 | 8 | 大象 (`elephant`)、獅子 (`lion`)、長頸鹿 (`giraffe`)、斑馬 (`zebra`)、犀牛 (`rhino`)、河馬 (`hippo`)、獵豹 (`cheetah`)、鴕鳥 (`ostrich`) |
-| 極地 | 8 | 北極熊 (`polar-bear`)、企鵝 (`penguin`)、海豹 (`seal`)、海象 (`walrus`)、北極狐 (`arctic-fox`)、馴鹿 (`reindeer`)、白鯨 (`beluga`)、麝牛 (`musk-ox`) |
+| 非洲草原 | 12 | 大象 (`elephant`)、獅子 (`lion`)、長頸鹿 (`giraffe`)、斑馬 (`zebra`)、犀牛 (`rhino`)、河馬 (`hippo`)、獵豹 (`cheetah`)、鴕鳥 (`ostrich`)、狐獴 (`meerkat`)、鬣狗 (`hyena`)、疣豬 (`warthog`)、瞪羚 (`gazelle`) |
+| 極地 | 12 | 北極熊 (`polar-bear`)、企鵝 (`penguin`)、海豹 (`seal`)、海象 (`walrus`)、北極狐 (`arctic-fox`)、馴鹿 (`reindeer`)、白鯨 (`beluga`)、麝牛 (`musk-ox`)、北極狼 (`arctic-wolf`)、雪鴞 (`snowy-owl`)、跳岩企鵝 (`rockhopper-penguin`)、獨角鯨 (`narwhal`) |
 | 史前生物 | 12 | 暴龍 (`tyrannosaurus`)、三角龍 (`triceratops`)、腕龍 (`brachiosaurus`)、劍龍 (`stegosaurus`)、甲龍 (`ankylosaurus`)、猛獁象 (`mammoth`)、迅猛龍 (`velociraptor`)、棘龍 (`spinosaurus`)、翼龍 (`pteranodon`)、雙冠龍 (`dilophosaurus`)、劍齒虎 (`smilodon`)、蛇頸龍 (`plesiosaurus`) |
 
-副櫛龍（`parasaurolophus`）保留舊檔及 item id 供既有存檔相容，不列入 64 隻主動物池。
+副櫛龍（`parasaurolophus`）保留舊檔及 item id 供既有存檔相容，不列入 72 隻主動物池。
 
 拼板以透明度建立凹槽：主體為一體、無獨立碎片；長尾依物種保留，適度加粗並維持清楚輪廓。
 
@@ -105,6 +105,8 @@
 | `polar-portrait.png` | 極地 |
 
 延續 D2 美術，中央留白、環境元素集中兩側下方、不含動物與文字。六款均已登記至對應動物拼板；農場以穀倉、木柵欄、農田取代森林式樹景。平板橫向版另行處理。
+
+動物探索地圖：另於 `img/explore/` 提供六張 941 × 1672 的不透明 PNG（農場、森林、海洋、草原、極地、史前生物）。與拼板背景不同，探索地圖的地面／海水佔約 80%，以原素材疊放可操作動物；每個主題分兩頁，每頁 8 隻，12 種全部涵蓋（4 種跨頁重複）。每個點位獨立設計，水生動物在水面／水中、樹棲鳥類站在樹枝上、飛行生物置於天空、陸生動物置於地面。六種已錄製叫聲在 `items.json` 的 `call` 欄位連接，其他動物只唸名稱。
 
 ## 不用另外做
 
