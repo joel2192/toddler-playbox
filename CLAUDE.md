@@ -52,6 +52,9 @@
   - `main`：給小孩玩的穩定版本，GitHub Pages 從這裡發布。
   - `develop`：整合中的版本，所有功能先合併到這裡。
   - `feat/名稱`：新功能從 develop 開出來做。
+  - **一個功能一個分支**：不同功能（例如首頁改版、家長錄音、新素材）各開自己的 `feat/名稱`，
+    只在自己的分支上 commit，不要把別的功能的修改混進來。名稱照功能取（`feat/home-map`、`feat/parent-export`）。
+    開始改之前先確認目前在哪個分支；做到一半要改別的功能，先切回 develop 再開新分支。
 - 小修改：在 develop 上改 → 測試通過 → 告訴使用者改了什麼和測試結果 → **使用者同意後**才 commit 並 push 到 develop。
 - 大功能：在 `feat/名稱` 分支做，push 分支後請使用者確認，**同意後**才合併到 develop。
 - 發布：develop 穩定後，**使用者同意**才把 develop 合併到 main 並 push。
