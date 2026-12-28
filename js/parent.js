@@ -47,6 +47,8 @@
         <span class="pa-ic">${K.games[g].tile()}</span><span class="pa-name">${esc(G[g].label)}</span>
         <span class="pa-count">${count(words(g))}</span><span class="pa-go">${U.ICON.next(22)}</span></button>`).join('')}
       ${V.canRecord() ? '' : '<p class="pa-note pa-warn">這個瀏覽器不能錄音。</p>'}
+      ${V.count() ? `<h2>備份</h2><button class="pa-btn" data-act="export">匯出我的錄音（${V.count()} 個）</button>
+        <p class="pa-note">存成 WAV 檔，可以存到「檔案」或傳給別人，之後放進遊戲變成內建的聲音。</p>` : ''}
     </div>`;
   }
   function rows(list) {
@@ -133,6 +135,20 @@
     if (screen) show(screen);
   }
 
+  // ---- export: the phone's share sheet when it can take files (save to Files, AirDrop, LINE…), else a ZIP download ----
+  async function exportRecs() {
+    const { files, zip } = await V.exportAll();
+    if (!files.length) return;
+    const asFiles = files.map(f => new File([f.data], f.name, { type: 'audio/wav' }));
+    try {
+      if (navigator.canShare && navigator.canShare({ files: asFiles })) { await navigator.share({ files: asFiles, title: '寶寶遊戲盒錄音' }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zip); a.download = '寶寶遊戲盒錄音.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
   // ---- wiring ----
   function init() {
     box = $('parent'); gate = $('pagate');
@@ -157,6 +173,7 @@
         case 'undo': return V.remove(w.key).then(() => show(screen));
         case 'rec': return openRec([w]);
         case 'all': return openRec(words(game).filter(x => !V.has(x.key)));
+        case 'export': return exportRecs();
       }
     });
     $('parec').addEventListener('click', e => {

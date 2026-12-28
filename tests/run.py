@@ -208,7 +208,14 @@ try:
     pg.click('#parec [data-act=stop]'); pg.wait_for_selector('#parec [data-act=keep]', timeout=5000)
     pg.click('#parec [data-act=keep]'); pg.wait_for_timeout(500)
     print('parent: recorded', pg.locator('[data-key="item:n7"] .pa-src.mine').count()==1)
-    pg.click('#parent [data-act=back]'); pg.click('#parent [data-act=close]'); pg.wait_for_timeout(200)
+    pg.click('#parent [data-act=back]'); pg.wait_for_timeout(200)
+    # export: a ZIP with one WAV per recording (the share sheet is not there in headless Chrome)
+    import zipfile, io
+    with pg.expect_download() as dl: pg.click('#parent [data-act=export]')
+    z=zipfile.ZipFile(io.BytesIO(open(dl.value.path(),'rb').read()))
+    names=z.namelist(); head=z.read(names[0])[:12] if names else b''
+    print('export zip has the recording', names==['item-n7.wav'] and head[:4]==b'RIFF' and head[8:12]==b'WAVE', names)
+    pg.click('#parent [data-act=close]'); pg.wait_for_timeout(200)
     pg.click('[data-go=numbers]'); pg.wait_for_timeout(300)
     log=tap7(pg); print('game uses the recording', any(x.startswith('buf:') for x in log) and 'say:七' not in log, log)
     pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(1000)

@@ -56,6 +56,7 @@ tests/run.py          自動測試（含圖片拼片）
 
 - **換顏色**：改 `content/theme.json`，或改拼片的 `"color"`。
 - **換錄音**：MP3 放 `snd/`，在 `content/sounds.json` 登記，拼片用 `"sound": "名稱"`。
+- **家長模式匯出的錄音變成內建**：檔名就是字的代號（`item-n7.wav` → 拼片 n7、`color-red.wav` → 紅色、`great.wav` → 好棒）。轉成 MP3 放 `snd/`、登記在 `sounds.json`，再把拼片的 `sound`、顏色的 `sound` 或 `great` 指過去。
 - **加拼片**：在 `items.json` 加一筆，再把 id 加進 `games.json` 對應的遊戲。
 - **疊杯子**：`games.json` 的 `stack`：`cups`（由大到小，每個杯子的顏色，`up`／`down` 可放正放／倒放的圖片，沒有就用程式畫的杯子）、`shrink`（每層變小多少）、`sounds`（每疊一層播的錄音，沒有就用語音唸數字）。
 - **顏色分一分的難度**：`games.json` 的 `colors`（幾個桶子、哪些顏色）和 `perColor`（每色幾塊）。
