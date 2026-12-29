@@ -1,5 +1,6 @@
 /* app.js — the shell: start screen, home screen (two levels), switching games, saved state.
-   The home map itself is drawn by home.js.
+   The home map itself is drawn by home.js; opening the app again within resumeMs goes
+   straight back to the game played last.
    The whole app is one page, so sound is switched on once with the start
    button and stays on when moving between games.
    Content (items, sounds, game settings) is loaded from content/ first. */
@@ -55,7 +56,8 @@
   const start = d => {
     d = d || {};
     K.assets.load()
-      .then(() => { U.hold(homeBtn, K.content.games.homeHoldMs, () => go('home')); K.parent.init(); go(d.route || 'home', d.state); return K.voice.init(); })
+      .then(() => { U.hold(homeBtn, K.content.games.homeHoldMs, () => go('home')); K.parent.init(); const back = !d.route && K.home.resume(K.content.games.resumeMs);   // reopened soon after: straight back to that game
+        if (back) go(back.route, null, back.mode); else go(d.route || 'home', d.state); return K.voice.init(); })
       .catch(err => { console.error(err); view.innerHTML = '<p class="sr">內容載入失敗</p>'; });
   };
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);

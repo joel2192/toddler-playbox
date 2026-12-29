@@ -14,6 +14,7 @@ def drag(pg, piece, target):
     pg.mouse.move(h['x']+h['width']/2,h['y']+h['height']/2,steps=6); pg.mouse.up()
 # ---- content check: catches content edits that land in the wrong place ----
 import json
+NOLAST="if(!sessionStorage.getItem('keepLast'))localStorage.removeItem('kid.last')"  # each test starts from home unless it tests reopening
 J = lambda f: json.load(open(os.path.join(ROOT, 'content', f), encoding='utf-8'))
 items = {i['id'] for i in J('items.json')}; games = J('games.json'); sounds = J('sounds.json')
 problems = []
@@ -57,7 +58,7 @@ if problems: sys.exit(1)
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
-    pg=b.new_page(viewport={'width':820,'height':1100})
+    pg=b.new_page(viewport={'width':820,'height':1100}); pg.add_init_script(NOLAST)
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m: m.type=='error' and errs.append(m.text))
     # count audio calls
@@ -185,7 +186,7 @@ try:
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required',
         '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
     ctx=b.new_context(viewport={'width':820,'height':1100}); ctx.grant_permissions(['microphone'],origin='http://localhost:8765')
-    pg=ctx.new_page(); errs=[]
+    pg=ctx.new_page(); pg.add_init_script(NOLAST); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     pg.add_init_script("""window.__log=[];const _o=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.__log.push('buf:'+(this.buffer?this.buffer.duration.toFixed(2):'?'));return _o.apply(this,a)};
@@ -230,7 +231,7 @@ try:
 
     # ---- phone: every game plays "great" when done, every screen fits, boards rotate, scenery, drop box ----
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
-    pg=b.new_page(viewport={'width':390,'height':844}); errs=[]
+    pg=b.new_page(viewport={'width':390,'height':844}); pg.add_init_script(NOLAST); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     pg.add_init_script("""window.__log=[];const _s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{window.__log.push('say:'+u.text);try{_s(u)}catch(e){}}""")
@@ -258,12 +259,24 @@ try:
         if r=='choose:puzzle': pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(300)
         if not fits(): bad.append(m or r)
     print('every screen fits a phone', not bad, bad)
-    # 2b. home is a map along a path: one stop per game, stops apart, stops apart
+    # 2b. home is a map along a path: one stop per game, stops apart, the last game gets a star, reopening goes back to it
     start('home')
     boxes=pg.evaluate("[...document.querySelectorAll('.hm-stop')].map(b=>{const r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})")
     apart=all(abs((a[0]+a[2]/2)-(c[0]+c[2]/2))>a[2]*0.9 or abs((a[1]+a[3]/2)-(c[1]+c[3]/2))>a[3]*0.9 for i,a in enumerate(boxes) for c in boxes[i+1:])
     inside=all(a[0]>=-1 and a[0]+a[2]<=391 for a in boxes)
     print('home map: one stop per game, apart, on screen', len(boxes)==len([g for g in games['order']]) and apart and inside, len(boxes), apart, inside)
+    pg.evaluate("sessionStorage.setItem('keepLast','1')")
+    pg.click('[data-go="jigsaw"]'); pg.wait_for_timeout(400)
+    pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(700)
+    back=pg.locator('.jg-board').count()==1 and pg.locator('.hm').count()==0
+    pg.click('#gob'); pg.wait_for_timeout(200)
+    pg.evaluate("localStorage.setItem('kid.last',JSON.stringify({route:'jigsaw',mode:null,t:Date.now()-13*3600e3}))")
+    pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(700)
+    stale=pg.locator('.hm').count()==1
+    pg.click('#gob'); pg.wait_for_timeout(200)
+    star=pg.evaluate("(()=>{const p=document.querySelector('.hm-pin'),s=document.querySelector('[data-go=jigsaw]');if(!p||!s)return false;const a=p.getBoundingClientRect(),b=s.getBoundingClientRect();return Math.abs((a.x+a.width/2)-(b.x+b.width/2))<4&&a.bottom<b.top+b.height/2})()")
+    print('reopen goes back to the last game, not after half a day; star on it', back and stale and star, back, stale, star)
+    pg.evaluate("sessionStorage.removeItem('keepLast');localStorage.removeItem('kid.last')")
     # 1. "great" after each game, and for the puzzle: not before the last word has finished + greatPauseMs
     start('puzzle','num')
     finish_all('.tray .piece', lambda pc: f'.pz-hole[data-id="{pc.get_attribute("data-id")}"]')
@@ -311,7 +324,7 @@ try:
     # ---- image art: swap one item to a picture and check it renders and plays ----
     import json
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
-    pg=b.new_page(viewport={'width':820,'height':1100}); errs=[]
+    pg=b.new_page(viewport={'width':820,'height':1100}); pg.add_init_script(NOLAST); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     items=json.load(open(os.path.join(ROOT,'content/items.json')))
@@ -333,7 +346,7 @@ try:
     # ---- touch: two fingers at once, and the guard against accidental gestures ----
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':820,'height':1100},has_touch=True)
-    pg=ctx.new_page(); errs=[]
+    pg=ctx.new_page(); pg.add_init_script(NOLAST); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     # Record whether the page blocked each touch (window listeners run after the app's document listeners).

@@ -1,7 +1,7 @@
 {
   "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals"],
   "homeHoldMs": 1000,
-  "parentHoldMs": 2000,
+  "parentHoldMs": 2000, "resumeMs": 43200000,
 
   "puzzle": {
     "label": "形狀拼板",
