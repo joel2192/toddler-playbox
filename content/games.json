@@ -1,7 +1,7 @@
 {
   "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals"],
   "homeHoldMs": 1000,
-  "parentHoldMs": 2000, "resumeMs": 43200000, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
+  "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
   "puzzle": {
     "label": "形狀拼板",

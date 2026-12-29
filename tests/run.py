@@ -37,7 +37,7 @@ man = json.load(open(os.path.join(ROOT, 'manifest.webmanifest'), encoding='utf-8
 problems += [f'manifest: missing icon {i["src"]}' for i in man['icons'] if not os.path.exists(os.path.join(ROOT, i['src']))]
 problems += [f'manifest: no {k}' for k in ('name', 'start_url', 'display', 'icons') if k not in man]
 problems += ['index.html: no manifest / apple-touch-icon link' for t in ['rel="manifest"', 'rel="apple-touch-icon"'] if t not in open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()]
-problems += [f'{k}: missing picture {games[k]["src"]}' for k in ('worldMap',) if not os.path.isfile(os.path.join(ROOT, games[k]['src']))]
+problems += [f'{k}: missing picture {games[k]["src"]}' for k in ('homeMap', 'worldMap') if not os.path.isfile(os.path.join(ROOT, games[k]['src']))]
 problems += [f'puzzle {k}: missing background {st["background"]}' for k, st in games['puzzle']['sets'].items() if 'background' in st and not os.path.exists(os.path.join(ROOT, st['background']))]
 # Exploration maps share the exact animal pool with puzzle themes.
 acfg=games['animals']
@@ -279,6 +279,7 @@ try:
     apart=all(abs((a[0]+a[2]/2)-(c[0]+c[2]/2))>a[2]*0.9 or abs((a[1]+a[3]/2)-(c[1]+c[3]/2))>a[3]*0.9 for i,a in enumerate(boxes) for c in boxes[i+1:])
     inside=all(a[0]>=-1 and a[0]+a[2]<=391 for a in boxes)
     print('home map: one stop per game, apart, on screen', len(boxes)==sum(len(games[g].get('homeGroups',[1])) for g in games['order']) and apart and inside, len(boxes), apart, inside)
+    print('home background picture shows', pg.evaluate("document.querySelector('img.hm-bg').decode().then(()=>true,()=>false)"))
     pg.evaluate("sessionStorage.setItem('keepLast','1')")
     pg.click('[data-go="jigsaw"]'); pg.wait_for_timeout(400)
     pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(700)

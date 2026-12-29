@@ -1,5 +1,5 @@
 /* home.js — the home screen as a little map: the games sit along a winding path, one round
-   stop each, with trees and flowers beside it. The stop of the game played last gets a star.
+   stop each, on a painted background (content: games.homeMap). The stop of the game played last gets a star.
    It also remembers the last game, so the app can open straight into it (Kid.home.last()).
    Layout is drawn in a 390-wide box and scaled to the screen; only positions live here,
    the pictures on the stops come from each game's tile(). It also draws the world map
@@ -34,39 +34,16 @@
     return d;
   }
 
-  const tree = (x, y, s, dark) => `<g transform="translate(${x} ${y}) scale(${s})">` +
-    `<rect x="-4" y="6" width="8" height="20" rx="3" class="hm-trunk"/><circle r="20" class="${dark ? 'hm-leaf2' : 'hm-leaf'}"/></g>`;
-  const flowers = (x, y) => [0, 1, 2].map(i =>
-    `<circle cx="${x + i * 26}" cy="${y + (i % 2) * 8}" r="6" class="${i % 2 ? 'hm-petal2' : 'hm-petal'}"/>` +
-    `<circle cx="${x + i * 26}" cy="${y + (i % 2) * 8}" r="2.5" class="hm-pollen"/>`).join('');
-
-  function scenery(pts, H) {
-    let s = `<rect width="${W}" height="${H}" class="hm-grass"/>` +
-      `<rect width="${W}" height="240" class="hm-sky"/>` +
-      `<ellipse cx="200" cy="420" rx="360" ry="230" class="hm-grass"/>` +
-      `<rect x="196" y="40" width="76" height="28" rx="14" class="hm-cloud"/>` +
-      `<rect x="236" y="150" width="92" height="30" rx="15" class="hm-cloud"/>`;
-    // gentle hills further down, alternating sides
-    for (let y = 620, i = 0; y < H - 100; y += 420, i++) {
-      s += `<ellipse cx="${i % 2 ? 330 : 60}" cy="${y}" rx="240" ry="190" class="hm-hill"/>`;
-    }
-    // beside each stop, on the side away from it: a tree, sometimes flowers
-    pts.forEach((p, i) => {
-      const side = p.x < W / 2 ? 1 : -1, tx = p.x + side * 112;
-      if (tx > 20 && tx < W - 20) s += tree(tx, p.y + 18, 1, i % 2);
-      if (i % 3 === 1) s += flowers(p.x < W / 2 ? 250 : 30, p.y + 100);
-    });
-    return s;
-  }
-
   function render(view, list, lastGame) {
     const pts = stops(list.length);
     const H = pts[pts.length - 1].y + 170;
-    const path = curve([{ x: pts[0].x - 70, y: 40 }, ...pts, { x: 200, y: H + 40 }]);
+    // The road starts under the first stop and drops onto the hills before turning (that stop sits in the sky).
+    const path = curve([pts[0], { x: pts[0].x + 20, y: pts[0].y + 100 }, ...pts.slice(1), { x: 200, y: H + 40 }]);
     const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
     const ART = K.art;
     view.innerHTML = `<div class="hm" style="aspect-ratio:${W}/${H}">
-      <svg class="hm-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${scenery(pts, H)}
+      <img class="hm-bg" src="${ART.esc(K.content.games.homeMap.src)}" alt="" draggable="false">
+      <svg class="hm-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
         <path d="${path}" class="hm-road"/><path d="${path}" class="hm-dash"/></svg>
       ${list.map((g, i) => `<button class="hm-stop" data-go="${g.go}" aria-label="${ART.esc(g.label)}${g.id === lastGame ? '（上次玩的）' : ''}"
         style="left:${pct(pts[i].x, W)};top:${pct(pts[i].y, H)};width:${pct(STOP, W)}">${g.tile}</button>`).join('')}

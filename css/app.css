@@ -9,7 +9,7 @@
 --press:inset 0 -4px 0 #0000000d,0 4px 0 var(--edge),0 8px 14px #0000001f;
 --acc-edge:#c45500;
 /* home map */
---hm-grass:#a8dc8a;--hm-hill:#9fd67f;--hm-road:#fff6e6;--hm-dash:#e9d2ad;--hm-leaf:#5fae5a;--hm-leaf2:#4f9e4b;--hm-trunk:#a8743f;--hm-petal:#ffffff;--hm-petal2:#ffd1dc;--hm-pollen:#ffc93c}
+--hm-sky:#bfe3ff;--hm-grass:#c8ec94;--hm-road:#fff6e6;--hm-dash:#e9d2ad}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{overscroll-behavior:none}
@@ -35,14 +35,12 @@ svg{-webkit-user-drag:none}
 .tile:active{transform:translateY(5px);box-shadow:var(--press)}
 .tile svg{width:100%;height:100%;overflow:visible}
 /* home as a map: stops along a winding path (home.js); full width on phones */
-.hm{position:relative;margin:-8px -16px -40px}
+.hm{position:relative;margin:-8px -16px -40px;background:var(--hm-grass)}
+.hm::before{content:'';position:absolute;z-index:-1;left:0;right:0;bottom:100%;height:120px;background:var(--hm-sky)}   /* the picture's sky goes on behind the top bar, in dark mode too */
 @media(min-width:560px){.hm{max-width:520px;margin:0 auto;border-radius:var(--r-xl);overflow:hidden}}
-.hm-bg{position:absolute;inset:0;width:100%;height:100%}
-.hm-sky{fill:var(--bg)}.hm-grass{fill:var(--hm-grass)}.hm-hill{fill:var(--hm-hill)}.hm-cloud{fill:#fff}
+.hm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .hm-road{fill:none;stroke:var(--hm-road);stroke-width:30;stroke-linecap:round}
 .hm-dash{fill:none;stroke:var(--hm-dash);stroke-width:5;stroke-linecap:round;stroke-dasharray:2 20}
-.hm-leaf{fill:var(--hm-leaf)}.hm-leaf2{fill:var(--hm-leaf2)}.hm-trunk{fill:var(--hm-trunk)}
-.hm-petal{fill:var(--hm-petal)}.hm-petal2{fill:var(--hm-petal2)}.hm-pollen{fill:var(--hm-pollen)}
 .hm-stop{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:var(--surface);box-shadow:var(--lift);display:grid;place-items:center;padding:6%}
 .hm-stop:active{transform:translate(-50%,calc(-50% + 5px));box-shadow:var(--press)}
 .hm-stop svg{width:100%;height:100%;overflow:visible}
