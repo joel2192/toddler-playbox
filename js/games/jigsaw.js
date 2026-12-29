@@ -86,11 +86,14 @@
         pic.innerHTML = J.board(s, ps, size) + ps.map((poly, i) =>
           `<div class="jg-slot" data-id="${i}" style="${pct(J.bbox(poly))}">${st.placed.includes(i) ? J.piece(s, poly, size) : ''}</div>`).join('');
         // Pieces lie scattered in the tray, a little turned, so the picture doesn't show before it is built.
+        // The turn is on an inner element: turning the piece itself would also turn its drag, and it would drift off the finger.
         // They are a bit smaller than on the board (trayScale); st.spots keeps where they lie so a reload looks the same.
         const W = tray.clientWidth, pw = pic.getBoundingClientRect().width || W;
         if (!st.spots) {
           // shrink the pieces a little if they would not fit on the screen below the board
-          const room = Math.max(160, innerHeight - tray.getBoundingClientRect().top - 16);
+          // (measured from the top of the page, and leaving out the page's own bottom padding)
+          const top = tray.getBoundingClientRect().top + scrollY, below = parseFloat(getComputedStyle(view).paddingBottom) || 0;
+          const room = Math.max(160, innerHeight - top - below);
           let k = pw * c.trayScale / size, sc;
           for (let t = 0; t < 8; t++) { sc = scatter(st.tray.map(i => J.bbox(ps[i])), k, W); if (sc.h <= room) break; k *= 0.9; }
           st.spots = sc.spots; st.trayH = sc.h; st.k = k;
@@ -100,7 +103,7 @@
         tray.innerHTML = st.tray.map((i, j) => {
           if (st.placed.includes(i)) return '';
           const b = J.bbox(ps[i]), sp = st.spots[j];
-          return `<div class="piece" data-id="${i}" role="img" aria-label="拼圖第 ${i + 1} 塊" style="width:${b.w * k}px;left:${sp.x}px;top:${sp.y}px;rotate:${sp.r}deg">${J.piece(s, ps[i], size)}</div>`;
+          return `<div class="piece" data-id="${i}" role="img" aria-label="拼圖第 ${i + 1} 塊" style="width:${b.w * k}px;left:${sp.x}px;top:${sp.y}px"><span class="jg-turn" style="rotate:${sp.r}deg">${J.piece(s, ps[i], size)}</span></div>`;
         }).join('');
       }
 

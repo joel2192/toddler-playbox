@@ -277,6 +277,24 @@ try:
     star=pg.evaluate("(()=>{const p=document.querySelector('.hm-pin'),s=document.querySelector('[data-go=jigsaw]');if(!p||!s)return false;const a=p.getBoundingClientRect(),b=s.getBoundingClientRect();return Math.abs((a.x+a.width/2)-(b.x+b.width/2))<4&&a.bottom<b.top+b.height/2})()")
     print('reopen goes back to the last game, not after half a day; star on it', back and stale and star, back, stale, star)
     pg.evaluate("sessionStorage.removeItem('keepLast');localStorage.removeItem('kid.last')")
+    # 2a. the jigsaw scatters its pieces at random, so try every picture many times, on a normal and a small phone
+    over=[]
+    for w,h in [(390,844),(375,667)]:
+        pg.set_viewport_size({'width':w,'height':h}); start('jigsaw')
+        over+=pg.evaluate("""()=>{const c=Kid.content.games.jigsaw,all=c.pictures,v=document.getElementById('view'),out=[];
+          for(const p of all){c.pictures=[p];let worst=0;
+            for(let i=0;i<25;i++){const g=Kid.games.jigsaw.mount(v,{});worst=Math.max(worst,document.documentElement.scrollHeight-innerHeight);g.unmount()}
+            if(worst>0)out.push([innerWidth,p.layout,worst])}
+          c.pictures=all;return out}""")
+    pg.set_viewport_size({'width':390,'height':844}); start('jigsaw')
+    # 2a'. a turned piece must follow the finger exactly (it used to drift, so right drops were refused)
+    drift=0
+    for i in range(3):
+        pc=pg.locator('.jg-tray .piece').nth(i); a=pc.bounding_box(); x,y=a['x']+a['width']/2,a['y']+a['height']/2
+        pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.move(195,8,steps=4); pg.wait_for_timeout(60)
+        c=pc.bounding_box(); drift=max(drift,abs(c['x']+c['width']/2-195),abs(c['y']+c['height']/2-8)); pg.mouse.up(); pg.wait_for_timeout(500)
+    print('jigsaw piece stays under the finger', drift<3, round(drift,1))
+    print('jigsaw always fits a phone, every picture', not over, over)
     # 1. "great" after each game, and for the puzzle: not before the last word has finished + greatPauseMs
     start('puzzle','num')
     finish_all('.tray .piece', lambda pc: f'.pz-hole[data-id="{pc.get_attribute("data-id")}"]')
