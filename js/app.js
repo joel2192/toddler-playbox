@@ -1,4 +1,5 @@
 /* app.js — the shell: start screen, home screen (two levels), switching games, saved state.
+   The home map itself is drawn by home.js.
    The whole app is one page, so sound is switched on once with the start
    button and stays on when moving between games.
    Content (items, sounds, game settings) is loaded from content/ first. */
@@ -32,13 +33,15 @@
     homeBtn.hidden = route === 'home';
     $('pa').hidden = route !== 'home';   // parent mode: from the home screen only
     if (route === 'home') {
-      view.innerHTML = `<div class="home">${G.order.filter(g => K.games[g]).map(g =>
-        `<button class="tile" data-go="${K.games[g].choices ? 'choose:' + g : g}" aria-label="${ART.esc(G[g].label)}">${K.games[g].tile()}</button>`).join('')}</div>`;
+      const l = K.home.last();
+      K.home.render(view, G.order.filter(g => K.games[g]).map(g =>
+        ({ id: g, go: K.games[g].choices ? 'choose:' + g : g, label: G[g].label, tile: K.games[g].tile() })), l && l.route);
     } else if (chooseOf) {
       view.innerHTML = `<div class="home choose">${K.games[chooseOf].choices().map(c =>
         `<button class="tile choice" data-go="${chooseOf}" data-mode="${ART.esc(c.id)}" aria-label="${ART.esc(c.label)}">${c.icon}</button>`).join('')}</div>`;
     } else {
       cur = K.games[route].mount(view, { restore: restore || null, mode: mode || null });
+      K.home.remember(route, mode);
     }
     scrollTo(0, 0);
   }

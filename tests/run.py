@@ -253,11 +253,17 @@ try:
         print(f'{name}: great plays when done', ok, [] if ok else log[-4:])
     # 2. every screen fits one phone screen without scrolling
     bad=[]
-    for r,m in [('home',None),('choose:puzzle',None)]+[('puzzle',k) for k in games['puzzle']['setOrder']]+[('animals',k) for k in games['animals']['setOrder']]+[(g,None) for g in games['order'] if g not in ('puzzle','animals')]:
+    for r,m in [('choose:puzzle',None)]+[('puzzle',k) for k in games['puzzle']['setOrder']]+[('animals',k) for k in games['animals']['setOrder']]+[(g,None) for g in games['order'] if g not in ('puzzle','animals')]:
         start(r if r!='choose:puzzle' else 'home', m)
         if r=='choose:puzzle': pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(300)
         if not fits(): bad.append(m or r)
     print('every screen fits a phone', not bad, bad)
+    # 2b. home is a map along a path: one stop per game, stops apart, stops apart
+    start('home')
+    boxes=pg.evaluate("[...document.querySelectorAll('.hm-stop')].map(b=>{const r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})")
+    apart=all(abs((a[0]+a[2]/2)-(c[0]+c[2]/2))>a[2]*0.9 or abs((a[1]+a[3]/2)-(c[1]+c[3]/2))>a[3]*0.9 for i,a in enumerate(boxes) for c in boxes[i+1:])
+    inside=all(a[0]>=-1 and a[0]+a[2]<=391 for a in boxes)
+    print('home map: one stop per game, apart, on screen', len(boxes)==len([g for g in games['order']]) and apart and inside, len(boxes), apart, inside)
     # 1. "great" after each game, and for the puzzle: not before the last word has finished + greatPauseMs
     start('puzzle','num')
     finish_all('.tray .piece', lambda pc: f'.pz-hole[data-id="{pc.get_attribute("data-id")}"]')

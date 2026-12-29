@@ -7,7 +7,9 @@
 --r-xl:32px;--r-lg:26px;    /* corner radius: surfaces / trays */
 --lift:inset 0 -4px 0 #0000000d,0 9px 0 var(--edge),0 18px 28px #0000002a;
 --press:inset 0 -4px 0 #0000000d,0 4px 0 var(--edge),0 8px 14px #0000001f;
---acc-edge:#c45500}
+--acc-edge:#c45500;
+/* home map */
+--hm-grass:#a8dc8a;--hm-hill:#9fd67f;--hm-road:#fff6e6;--hm-dash:#e9d2ad;--hm-leaf:#5fae5a;--hm-leaf2:#4f9e4b;--hm-trunk:#a8743f;--hm-petal:#ffffff;--hm-petal2:#ffd1dc;--hm-pollen:#ffc93c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{overscroll-behavior:none}
@@ -32,6 +34,21 @@ svg{-webkit-user-drag:none}
 .tile{border:0;background:var(--surface);border-radius:var(--r-xl);aspect-ratio:1;display:grid;place-items:center;padding:12%;box-shadow:var(--lift)}
 .tile:active{transform:translateY(5px);box-shadow:var(--press)}
 .tile svg{width:100%;height:100%;overflow:visible}
+/* home as a map: stops along a winding path (home.js); full width on phones */
+.hm{position:relative;margin:-8px -16px -40px}
+@media(min-width:560px){.hm{max-width:520px;margin:0 auto;border-radius:var(--r-xl);overflow:hidden}}
+.hm-bg{position:absolute;inset:0;width:100%;height:100%}
+.hm-sky{fill:var(--bg)}.hm-grass{fill:var(--hm-grass)}.hm-hill{fill:var(--hm-hill)}.hm-cloud{fill:#fff}
+.hm-road{fill:none;stroke:var(--hm-road);stroke-width:30;stroke-linecap:round}
+.hm-dash{fill:none;stroke:var(--hm-dash);stroke-width:5;stroke-linecap:round;stroke-dasharray:2 20}
+.hm-leaf{fill:var(--hm-leaf)}.hm-leaf2{fill:var(--hm-leaf2)}.hm-trunk{fill:var(--hm-trunk)}
+.hm-petal{fill:var(--hm-petal)}.hm-petal2{fill:var(--hm-petal2)}.hm-pollen{fill:var(--hm-pollen)}
+.hm-stop{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:var(--surface);box-shadow:var(--lift);display:grid;place-items:center;padding:6%}
+.hm-stop:active{transform:translate(-50%,calc(-50% + 5px));box-shadow:var(--press)}
+.hm-stop svg{width:100%;height:100%;overflow:visible}
+.hm-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--acc);box-shadow:0 4px 0 var(--acc-edge);color:#fff;display:grid;place-items:center;pointer-events:none;animation:hm-bob .7s ease-in-out infinite alternate}
+.hm-pin svg{width:26px;height:26px}
+@keyframes hm-bob{from{translate:0 -8px}to{translate:0 0}}
 /* home, second level: one wide tile per choice (e.g. a board shown by three of its pieces) */
 .choose{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px;gap:clamp(10px,2.5vw,20px)}   /* smaller, two per row, so every board fits one screen */
 .tile.choice{aspect-ratio:2;display:flex;justify-content:center;align-items:center;gap:4%;padding:7% 8%;border-radius:var(--r-lg)}
