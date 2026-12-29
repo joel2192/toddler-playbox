@@ -90,7 +90,9 @@
         const W = tray.clientWidth, pw = pic.getBoundingClientRect().width || W;
         if (!st.spots) {
           // shrink the pieces a little if they would not fit on the screen below the board
-          const room = Math.max(160, innerHeight - tray.getBoundingClientRect().top - 16);
+          // (measured from the top of the page, and leaving out the page's own bottom padding)
+          const top = tray.getBoundingClientRect().top + scrollY, below = parseFloat(getComputedStyle(view).paddingBottom) || 0;
+          const room = Math.max(160, innerHeight - top - below);
           let k = pw * c.trayScale / size, sc;
           for (let t = 0; t < 8; t++) { sc = scatter(st.tray.map(i => J.bbox(ps[i])), k, W); if (sc.h <= room) break; k *= 0.9; }
           st.spots = sc.spots; st.trayH = sc.h; st.k = k;

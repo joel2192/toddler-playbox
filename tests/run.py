@@ -258,6 +258,17 @@ try:
         if r=='choose:puzzle': pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(300)
         if not fits(): bad.append(m or r)
     print('every screen fits a phone', not bad, bad)
+    # 2a. the jigsaw scatters its pieces at random, so try every picture many times, on a normal and a small phone
+    over=[]
+    for w,h in [(390,844),(375,667)]:
+        pg.set_viewport_size({'width':w,'height':h}); start('jigsaw')
+        over+=pg.evaluate("""()=>{const c=Kid.content.games.jigsaw,all=c.pictures,v=document.getElementById('view'),out=[];
+          for(const p of all){c.pictures=[p];let worst=0;
+            for(let i=0;i<25;i++){const g=Kid.games.jigsaw.mount(v,{});worst=Math.max(worst,document.documentElement.scrollHeight-innerHeight);g.unmount()}
+            if(worst>0)out.push([innerWidth,p.layout,worst])}
+          c.pictures=all;return out}""")
+    pg.set_viewport_size({'width':390,'height':844})
+    print('jigsaw always fits a phone, every picture', not over, over)
     # 1. "great" after each game, and for the puzzle: not before the last word has finished + greatPauseMs
     start('puzzle','num')
     finish_all('.tray .piece', lambda pc: f'.pz-hole[data-id="{pc.get_attribute("data-id")}"]')
