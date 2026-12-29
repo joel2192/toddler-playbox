@@ -86,6 +86,7 @@
         pic.innerHTML = J.board(s, ps, size) + ps.map((poly, i) =>
           `<div class="jg-slot" data-id="${i}" style="${pct(J.bbox(poly))}">${st.placed.includes(i) ? J.piece(s, poly, size) : ''}</div>`).join('');
         // Pieces lie scattered in the tray, a little turned, so the picture doesn't show before it is built.
+        // The turn is on an inner element: turning the piece itself would also turn its drag, and it would drift off the finger.
         // They are a bit smaller than on the board (trayScale); st.spots keeps where they lie so a reload looks the same.
         const W = tray.clientWidth, pw = pic.getBoundingClientRect().width || W;
         if (!st.spots) {
@@ -102,7 +103,7 @@
         tray.innerHTML = st.tray.map((i, j) => {
           if (st.placed.includes(i)) return '';
           const b = J.bbox(ps[i]), sp = st.spots[j];
-          return `<div class="piece" data-id="${i}" role="img" aria-label="拼圖第 ${i + 1} 塊" style="width:${b.w * k}px;left:${sp.x}px;top:${sp.y}px;rotate:${sp.r}deg">${J.piece(s, ps[i], size)}</div>`;
+          return `<div class="piece" data-id="${i}" role="img" aria-label="拼圖第 ${i + 1} 塊" style="width:${b.w * k}px;left:${sp.x}px;top:${sp.y}px"><span class="jg-turn" style="rotate:${sp.r}deg">${J.piece(s, ps[i], size)}</span></div>`;
         }).join('');
       }
 

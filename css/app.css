@@ -122,6 +122,7 @@ body.at-exploring .bar button{pointer-events:auto}
 .tray.jg-tray{display:block;position:relative;padding:0;min-height:0}
 .jg-tray .piece{position:absolute;height:auto}         /* scattered by jigsaw.js; as tall as the piece itself */
 .jg-tray .piece svg{width:100%;height:auto}
+.jg-turn{display:block}
 
 /* ---- scenery behind a game (Kid.ui.backdrop) ---- */
 #backdrop{position:fixed;left:0;right:0;top:0;height:100lvh;z-index:-1;pointer-events:none;background:var(--bg) center bottom / cover no-repeat}

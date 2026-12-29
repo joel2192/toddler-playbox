@@ -267,7 +267,14 @@ try:
             for(let i=0;i<25;i++){const g=Kid.games.jigsaw.mount(v,{});worst=Math.max(worst,document.documentElement.scrollHeight-innerHeight);g.unmount()}
             if(worst>0)out.push([innerWidth,p.layout,worst])}
           c.pictures=all;return out}""")
-    pg.set_viewport_size({'width':390,'height':844})
+    pg.set_viewport_size({'width':390,'height':844}); start('jigsaw')
+    # 2a'. a turned piece must follow the finger exactly (it used to drift, so right drops were refused)
+    drift=0
+    for i in range(3):
+        pc=pg.locator('.jg-tray .piece').nth(i); a=pc.bounding_box(); x,y=a['x']+a['width']/2,a['y']+a['height']/2
+        pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.move(195,8,steps=4); pg.wait_for_timeout(60)
+        c=pc.bounding_box(); drift=max(drift,abs(c['x']+c['width']/2-195),abs(c['y']+c['height']/2-8)); pg.mouse.up(); pg.wait_for_timeout(500)
+    print('jigsaw piece stays under the finger', drift<3, round(drift,1))
     print('jigsaw always fits a phone, every picture', not over, over)
     # 1. "great" after each game, and for the puzzle: not before the last word has finished + greatPauseMs
     start('puzzle','num')
