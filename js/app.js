@@ -28,17 +28,24 @@
     cur = null; U.hideWin(); U.stopFx(); A.stopVoice(); U.backdrop(null);
     view.innerHTML = '';
     const G = K.content.games, ART = K.art;
-    const sub = String(id).startsWith('choose:') ? id.slice(7) : '';
+    // 'choose:<game>' or 'choose:<game>@<group>' — a group is one home stop for part of a game's choices
+    const [sub, gid] = String(id).startsWith('choose:') ? id.slice(7).split('@') : [''];
     const chooseOf = sub && K.games[sub] && K.games[sub].choices ? sub : null;
+    const group = chooseOf && gid ? (G[chooseOf].homeGroups || []).find(x => x.id === gid) : null;
     route = chooseOf ? id : K.games[id] ? id : 'home';
     homeBtn.hidden = route === 'home';
     $('pa').hidden = route !== 'home';   // parent mode: from the home screen only
     if (route === 'home') {
       const l = K.home.last();
-      K.home.render(view, G.order.filter(g => K.games[g]).map(g =>
-        ({ id: g, go: K.games[g].choices ? 'choose:' + g : g, label: G[g].label, tile: K.games[g].tile() })), l && l.route);
+      const stops = G.order.filter(g => K.games[g]).flatMap(g => G[g].homeGroups
+        ? G[g].homeGroups.map(x => ({ id: g + '@' + x.id, go: `choose:${g}@${x.id}`, label: x.label, tile: x.map && G[g].homeGroups.length > 1 ? K.home.groupTile(K.games[g], x) : K.games[g].tile() }))
+        : [{ id: g, go: K.games[g].choices ? 'choose:' + g : g, label: G[g].label, tile: K.games[g].tile() }]);
+      const lastGroup = l && G[l.route] && G[l.route].homeGroups && (G[l.route].homeGroups.find(x => x.sets.includes(l.mode)) || {}).id;
+      K.home.render(view, stops, l && (lastGroup ? l.route + '@' + lastGroup : l.route));
     } else if (chooseOf) {
-      view.innerHTML = `<div class="home choose">${K.games[chooseOf].choices().map(c =>
+      const list = K.games[chooseOf].choices().filter(c => !group || group.sets.includes(c.id));
+      if (group && group.map) K.home.world(view, chooseOf, list);
+      else view.innerHTML = `<div class="home choose">${list.map(c =>
         `<button class="tile choice" data-go="${chooseOf}" data-mode="${ART.esc(c.id)}" aria-label="${ART.esc(c.label)}">${c.icon}</button>`).join('')}</div>`;
     } else {
       cur = K.games[route].mount(view, { restore: restore || null, mode: mode || null });

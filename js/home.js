@@ -2,7 +2,8 @@
    stop each, with trees and flowers beside it. The stop of the game played last gets a star.
    It also remembers the last game, so the app can open straight into it (Kid.home.last()).
    Layout is drawn in a 390-wide box and scaled to the screen; only positions live here,
-   the pictures on the stops come from each game's tile(). */
+   the pictures on the stops come from each game's tile(). It also draws the world map
+   used as the second level for animal boards and habitats. */
 (function () {
   const K = window.Kid;
   const KEY = 'kid.last';
@@ -88,5 +89,26 @@
     return l && K.games[l.route] && Date.now() - l.t < maxMs ? l : null;
   }
 
-  K.home = { render, last, remember, resume };
+  // Second level drawn as one big map (content: games.worldMap): each choice stands on its own
+  // part of the map, shown by its first animal. Tapping it opens that board / habitat.
+  function world(view, game, list) {
+    const M = K.content.games.worldMap, ART = K.art;
+    view.innerHTML = `<div class="wm" style="aspect-ratio:${M.ratio[0]}/${M.ratio[1]}">
+      <img class="wm-bg" src="${ART.esc(M.src)}" alt="" draggable="false">
+      ${list.filter(c => M.spots[c.id]).map(c => `<button class="wm-spot" data-go="${ART.esc(game)}" data-mode="${ART.esc(c.id)}" aria-label="${ART.esc(c.label)}"
+        style="left:${M.spots[c.id][0]}%;top:${M.spots[c.id][1]}%"><img src="${ART.esc(c.item.art.src)}" alt="" draggable="false"></button>`).join('')}
+    </div>`;
+  }
+
+  // Home stop for a map group of a game that has other groups too: a round window onto the map
+  // with one animal in front, so it looks different from the game's own tile.
+  function groupTile(game, group) {
+    const M = K.content.games.worldMap, ART = K.art;
+    const it = game.choices().filter(c => group.sets.includes(c.id)).map(c => c.item);
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="hm-clip-${ART.esc(group.id)}"><circle cx="50" cy="50" r="50"/></clipPath></defs>` +
+      `<image href="${ART.esc(M.src)}" x="-8" y="-30" width="116" height="206" preserveAspectRatio="xMidYMid slice" clip-path="url(#hm-clip-${ART.esc(group.id)})"/>` +
+      (it[0] ? `<image href="${ART.esc(it[0].art.src)}" x="16" y="18" width="68" height="68"/>` : '') + '</svg>';
+  }
+
+  K.home = { render, last, remember, resume, world, groupTile };
 })();

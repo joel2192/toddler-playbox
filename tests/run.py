@@ -3,6 +3,12 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8765','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
+def cs(game, mode):
+    # the home stop that leads to this board / habitat ('choose:<game>@<group>' when the game is split into groups)
+    for gr in games[game].get('homeGroups', []):
+        if mode in gr['sets']: return f'[data-go="choose:{game}@{gr["id"]}"]'
+    return f'[data-go="choose:{game}"]'
+
 def hold(pg, sel, ms=1200):
     bb = pg.locator(sel).bounding_box()
     pg.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); pg.mouse.down()
@@ -31,6 +37,7 @@ man = json.load(open(os.path.join(ROOT, 'manifest.webmanifest'), encoding='utf-8
 problems += [f'manifest: missing icon {i["src"]}' for i in man['icons'] if not os.path.exists(os.path.join(ROOT, i['src']))]
 problems += [f'manifest: no {k}' for k in ('name', 'start_url', 'display', 'icons') if k not in man]
 problems += ['index.html: no manifest / apple-touch-icon link' for t in ['rel="manifest"', 'rel="apple-touch-icon"'] if t not in open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()]
+problems += [f'{k}: missing picture {games[k]["src"]}' for k in ('worldMap',) if not os.path.isfile(os.path.join(ROOT, games[k]['src']))]
 problems += [f'puzzle {k}: missing background {st["background"]}' for k, st in games['puzzle']['sets'].items() if 'background' in st and not os.path.exists(os.path.join(ROOT, st['background']))]
 # Exploration maps share the exact animal pool with puzzle themes.
 acfg=games['animals']
@@ -69,11 +76,18 @@ try:
     pg.click('#gob'); pg.wait_for_timeout(800)
     pg.screenshot(path='/tmp/a1.png')
     # puzzle
-    pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200)
-    print('second level shows boards', pg.locator('.choice').count()==len(games['puzzle']['setOrder']))
-    pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
+    grs=games['puzzle']['homeGroups']
+    print('every board is in exactly one home group', sorted(k for g in grs for k in g['sets'])==sorted(games['puzzle']['setOrder']))
+    shown=0
+    for gr in grs:
+        pg.click(f'[data-go="choose:puzzle@{gr["id"]}"]'); pg.wait_for_timeout(300)
+        shown+=pg.locator('.wm-spot' if gr.get('map') else '.choice').count()
+        hold(pg, '#home'); pg.wait_for_timeout(200)
+    print('second level shows boards', shown==len(games['puzzle']['setOrder']))
+    print('animal boards on the world map', all(k in games['worldMap']['spots'] for g in grs if g.get('map') for k in g['sets']))
+    pg.click(cs('puzzle','num')); pg.wait_for_timeout(200); pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
     for mode in ['num'] + [mode for mode in games['puzzle']['setOrder'] if mode != 'num']:
-        hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(200); pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(300)
+        hold(pg, '#home'); pg.click(cs('puzzle',mode)); pg.wait_for_timeout(200); pg.click(f'[data-mode={mode}]'); pg.wait_for_timeout(300)
         for _ in range(12):   # never loop forever if a drop stops working
             if not pg.locator('.tray .piece').count(): break
             pc=pg.locator('.tray .piece').first; pid=pc.get_attribute('data-id')
@@ -156,8 +170,8 @@ try:
     pg.click('.done-again'); pg.wait_for_timeout(500)
     print('jigsaw next picture', pg.locator('.jg-tray .piece').count()==n_jg and pg.locator('.jg-whole').count()==0)
     # Animal exploration: choose a habitat, tap unframed animal sprites and browse every page.
-    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click('[data-go="choose:animals"]'); pg.wait_for_timeout(250)
-    assert pg.locator('.choice').count()==len(acfg['setOrder'])
+    hold(pg, '#home'); pg.wait_for_timeout(200); pg.click(cs('animals','animal')); pg.wait_for_timeout(250)
+    assert pg.locator('.wm-spot').count()==len(acfg['setOrder'])
     pg.click('[data-mode=animal]'); pg.wait_for_timeout(300)
     assert pg.locator('.at').count()==8
     assert pg.locator('.at-bg').evaluate('im=>im.complete && im.naturalWidth>0')
@@ -165,7 +179,7 @@ try:
     pg.evaluate('window.__log=[]'); pg.click('.at[data-id=cow]'); pg.wait_for_timeout(400)
     assert 'say:牛' in pg.evaluate('window.__log')
     for k in acfg['setOrder']:
-        hold(pg, '#home'); pg.click('[data-go="choose:animals"]'); pg.click(f'[data-mode={k}]')
+        hold(pg, '#home'); pg.click(cs('animals',k)); pg.click(f'[data-mode={k}]')
         for page in acfg['sets'][k]['pages']:
             assert pg.locator('.at').evaluate_all('bs=>bs.map(b=>b.dataset.id)')==[p[0] for p in page]
             assert pg.locator('.at-bg').evaluate('im=>im.decode().then(()=>im.naturalWidth===941)')
@@ -239,7 +253,7 @@ try:
         pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(500)
         # log every recording played by name, with the time
         pg.evaluate("""(()=>{const A=Kid.audio,o=A.play;A.play=n=>{window.__log.push('play:'+n+'@'+Math.round(performance.now()));return o(n)}})()""")
-        if mode: pg.click(f'[data-go="choose:{route}"]'); pg.click(f'[data-mode={mode}]')
+        if mode: pg.click(cs(route,mode)); pg.click(f'[data-mode={mode}]')
         elif route != 'home': pg.click(f'[data-go="{route}"]')
         pg.wait_for_timeout(600); pg.evaluate('window.__log=[]')
     def fits():
@@ -254,9 +268,9 @@ try:
         print(f'{name}: great plays when done', ok, [] if ok else log[-4:])
     # 2. every screen fits one phone screen without scrolling
     bad=[]
-    for r,m in [('choose:puzzle',None)]+[('puzzle',k) for k in games['puzzle']['setOrder']]+[('animals',k) for k in games['animals']['setOrder']]+[(g,None) for g in games['order'] if g not in ('puzzle','animals')]:
-        start(r if r!='choose:puzzle' else 'home', m)
-        if r=='choose:puzzle': pg.click('[data-go="choose:puzzle"]'); pg.wait_for_timeout(300)
+    for r,m in [('choose:puzzle@'+g['id'],None) for g in games['puzzle']['homeGroups']]+[('puzzle',k) for k in games['puzzle']['setOrder']]+[('animals',k) for k in games['animals']['setOrder']]+[(g,None) for g in games['order'] if g not in ('puzzle','animals')]:
+        start(r if not r.startswith('choose:') else 'home', m)
+        if r.startswith('choose:'): pg.click(f'[data-go="{r}"]'); pg.wait_for_timeout(500)
         if not fits(): bad.append(m or r)
     print('every screen fits a phone', not bad, bad)
     # 2b. home is a map along a path: one stop per game, stops apart, the last game gets a star, reopening goes back to it
@@ -264,7 +278,7 @@ try:
     boxes=pg.evaluate("[...document.querySelectorAll('.hm-stop')].map(b=>{const r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})")
     apart=all(abs((a[0]+a[2]/2)-(c[0]+c[2]/2))>a[2]*0.9 or abs((a[1]+a[3]/2)-(c[1]+c[3]/2))>a[3]*0.9 for i,a in enumerate(boxes) for c in boxes[i+1:])
     inside=all(a[0]>=-1 and a[0]+a[2]<=391 for a in boxes)
-    print('home map: one stop per game, apart, on screen', len(boxes)==len([g for g in games['order']]) and apart and inside, len(boxes), apart, inside)
+    print('home map: one stop per game, apart, on screen', len(boxes)==sum(len(games[g].get('homeGroups',[1])) for g in games['order']) and apart and inside, len(boxes), apart, inside)
     pg.evaluate("sessionStorage.setItem('keepLast','1')")
     pg.click('[data-go="jigsaw"]'); pg.wait_for_timeout(400)
     pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(700)
@@ -355,7 +369,7 @@ try:
     pg.screenshot(path='/tmp/img-dropbox.png')
     pc=pg.locator('.piece[data-id=circle]'); drag(pg,pc,pg.locator('.db-hole[data-id=circle]')); pg.wait_for_timeout(900)
     print('image piece dropped', pg.locator('.piece[data-id=circle]').count()==0)
-    hold(pg, '#home'); pg.click('[data-go="choose:puzzle"]'); pg.click('[data-mode=shape]'); pg.wait_for_timeout(300)
+    hold(pg, '#home'); pg.click(cs('puzzle','shape')); pg.click('[data-mode=shape]'); pg.wait_for_timeout(300)
     print('image recess', pg.locator('.pz-hole[data-id=circle] .art-cut').count())
     pg.screenshot(path='/tmp/img-puzzle.png')
     print('errors', errs)
@@ -370,7 +384,7 @@ try:
     # Record whether the page blocked each touch (window listeners run after the app's document listeners).
     pg.add_init_script("""window.__blocked={};['touchstart','touchmove'].forEach(t=>addEventListener(t,e=>{window.__blocked[t]=e.defaultPrevented;if(e.touches.length>1)window.__blocked[t+'2']=e.defaultPrevented},{passive:true}))""")
     pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(400)
-    pg.click('[data-go="choose:puzzle"]'); pg.click('[data-mode=num]'); pg.wait_for_timeout(400)
+    pg.click(cs('puzzle','num')); pg.click('[data-mode=num]'); pg.wait_for_timeout(400)
     cdp=ctx.new_cdp_session(pg)
     def touch(kind, pts):
         cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':x,'y':y,'id':i} for i,(x,y) in enumerate(pts)]})

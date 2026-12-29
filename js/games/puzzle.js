@@ -30,7 +30,7 @@
     choices() {
       const cfg = K.content.games.puzzle;
       return cfg.setOrder.map(k => ({
-        id: k, label: cfg.sets[k].label || k,
+        id: k, label: cfg.sets[k].label || k, item: K.assets.item(cfg.sets[k].items[0]),
         icon: cfg.sets[k].items.slice(0, 3).map(id => `<span>${ART.piece(K.assets.item(id))}</span>`).join('')
       }));
     },

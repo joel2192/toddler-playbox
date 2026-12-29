@@ -17,6 +17,7 @@
       return cfg.setOrder.map(k => ({
         id: k,
         label: K.content.games.puzzle.sets[k].label,
+        item: K.assets.item(ids(cfg.sets[k])[0]),
         icon: ids(cfg.sets[k]).slice(0, 3).map(id => `<span>${ART.piece(K.assets.item(id))}</span>`).join('')
       }));
     },
