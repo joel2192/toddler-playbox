@@ -86,6 +86,11 @@ problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pi
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
 print('content ok', not problems, problems)
 if problems: sys.exit(1)
+# the older logic-only check of the animal map (no browser); run here so it cannot go stale unnoticed
+if shutil.which('node'):
+    am = subprocess.run(['node', os.path.join(ROOT, 'tests', 'animal_map.cjs')], capture_output=True, text=True)
+    print('animal map logic', am.returncode == 0, am.stderr.strip()[-300:])
+    if am.returncode: sys.exit(1)
 
 try:
   with sync_playwright() as p:

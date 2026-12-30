@@ -8,11 +8,21 @@ const games = JSON.parse(fs.readFileSync(path.join(root, 'content/games.json')))
 const items = JSON.parse(fs.readFileSync(path.join(root, 'content/items.json')));
 const byId = Object.fromEntries(items.map(s => [s.id, { ...s, color: { hex: '#999' } }]));
 const cfg = games.animals;
+// [width, height] of a PNG or JPEG file, read from its header
+function size(b) {
+  if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  assert.equal(b.readUInt16BE(0), 0xffd8, 'neither PNG nor JPEG');
+  for (let i = 2; i < b.length;) {
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  throw new Error('JPEG without a size');
+}
 for (const [key, set] of Object.entries(cfg.sets)) {
   const actual = [...new Set(set.pages.flat().map(p => p[0]))].sort();
   assert.deepEqual(actual, [...games.puzzle.sets[key].items].sort());
-  const im = fs.readFileSync(path.join(root, set.background));
-  assert.equal(im.readUInt32BE(16), 941); assert.equal(im.readUInt32BE(20), 1672);
+  assert.deepEqual(size(fs.readFileSync(path.join(root, set.background))), [941, 1672], set.background);
 }
 const classes = () => {
   const c = new Set();
@@ -21,10 +31,11 @@ const classes = () => {
 const fake = () => ({
   classList: classes(), style: { setProperty() {}, removeProperty() {} },
   dataset: {}, isConnected: true, innerHTML: '', listeners: {},
-  addEventListener(e, fn) { this.listeners[e] = fn; }
+  addEventListener(e, fn) { this.listeners[e] = fn; },
+  querySelectorAll: () => []
 });
 const body = fake(), view = fake(), map = fake(), animals = fake(), next = fake();
-const nodes = { '.at-map': map, '.at-animals': animals, '.at-next': next };
+const nodes = { '.at-bg': fake(), '.at-map': map, '.at-animals': animals, '.at-next': next };
 view.querySelector = s => nodes[s];
 const spoken = [], calls = [], pending = [];
 const K = {
@@ -36,7 +47,7 @@ const K = {
   voice: { item: s => { spoken.push(s.id); return new Promise(resolve => pending.push(resolve)); } },
   games: {}
 };
-vm.runInNewContext(fs.readFileSync(path.join(root, 'js/games/animals.js'), 'utf8'), { window: { Kid: K }, document: { body } });
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js/games/animals.js'), 'utf8'), { window: { Kid: K }, document: { body }, setTimeout, Image: class { decode() { return Promise.resolve(); } } });
 const game = K.games.animals;
 const tick = () => new Promise(resolve => setImmediate(resolve));
 (async () => {
