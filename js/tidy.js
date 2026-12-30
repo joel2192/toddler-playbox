@@ -40,8 +40,9 @@
   function ending() {
     if (!on() || !playing) return null;
     add(playing);
+    if (!due()) refresh(); else document.querySelectorAll('#left i').forEach(x => x.classList.add('gone'));
     if (due()) return { icon: `<img class="td-btn" src="${ART.esc(config().open)}" alt="">`, label: '收玩具', go: () => goHome() };
-    return soon() ? { say: () => { dusk(); return Promise.race([say('soon'), U.wait(4000)]); } } : null;
+    return soon() ? { say: () => Promise.race([say('soon'), U.wait(4000)]) } : null;
   }
 
   // Called by app.js on every change of screen. Games without an end count once they were played for a while.
@@ -50,11 +51,21 @@
     playing = K.games[route] ? route : null; since = Date.now();
   }
 
-  // Warm evening light over the last game.
-  function dusk(off) {
-    let el = document.getElementById('dusk');
-    if (!el) { el = document.createElement('div'); el.id = 'dusk'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
-    el.classList.toggle('on', !off && soon());
+  // What shows the end is coming: one little toy in the top bar per game left (each finished game
+  // sends one into the box), and evening light on the scenery during the last one.
+  function refresh() {
+    const el = document.getElementById('left'), cfg = config(), n = cfg.after - get().games.length;
+    el.hidden = !on() || due() || asleep();
+    if (!el.hidden && el.children.length !== cfg.after + 1) {
+      el.innerHTML = Array.from({ length: cfg.after }, (_, i) => `<i>${ART.piece(K.assets.item(cfg.always[i % cfg.always.length]))}</i>`).join('') +
+        `<img src="${ART.esc(cfg.open)}" alt="">`;
+      void el.offsetWidth;
+    }
+    [...el.querySelectorAll('i')].forEach((x, i) => x.classList.toggle('gone', i >= n));
+    el.setAttribute('aria-label', `還有 ${Math.max(n, 0)} 個遊戲就收玩具`);
+    // The light is a layer just in front of the backdrop, behind the game, so boards stay white.
+    if (!document.getElementById('dusk')) { const d = document.createElement('div'); d.id = 'dusk'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); }
+    document.body.classList.toggle('td-dusk', soon());
   }
 
   // Toys from the games just played, topped up from the usual ones.
@@ -230,5 +241,5 @@
     });
   }
 
-  K.tidy = { init, due, asleep, moved, dusk, mount, voices };
+  K.tidy = { init, due, asleep, moved, refresh, mount, voices };
 })();

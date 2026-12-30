@@ -27,7 +27,7 @@
     if (cur && cur.unmount) cur.unmount();
     cur = null; U.hideWin(); U.stopFx(); A.stopVoice(); U.backdrop(null);
     view.innerHTML = '';
-    K.tidy.moved(id); K.tidy.dusk();
+    K.tidy.moved(id); K.tidy.refresh();
     const end = K.tidy.due() || K.tidy.asleep();       // time to put the toys away: every way leads there
     const G = K.content.games, ART = K.art;
     // 'choose:<game>' or 'choose:<game>@<group>' — a group is one home stop for part of a game's choices

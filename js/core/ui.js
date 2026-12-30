@@ -57,9 +57,12 @@
 
   // Win screen. Resolves with 'replay' or 'next'.
   // Every finished game goes through win() or finish(). ending() (set by tidy.js) may change what comes next:
-  //   { icon, label, go } – the button leaves the game instead; { say } – something is said before the next game.
+  //   { icon, label, go } – the button leaves the game instead; { say } – something is said as the next game begins.
   let winDone = null, winEnd = null, ending = () => null;
   const setEnding = fn => { ending = fn; };
+  // Resolves when that is said; a game that speaks first (listen) waits for it.
+  let saying = Promise.resolve();
+  const said = () => saying;
   function endButton(b, end, w) {
     b.innerHTML = end && end.icon ? end.icon : ICON.restart(w);
     b.setAttribute('aria-label', end && end.label ? end.label : '再玩一次');
@@ -93,11 +96,11 @@
       o.place.innerHTML = `<div class="done-row"><button class="big done-again" aria-label="再玩一次">${ICON.restart(56)}</button></div>`;
       const b = o.place.querySelector('.done-again');
       endButton(b, end, 56);
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         if (b.disabled) return;
         b.disabled = true;
         if (end && end.go) { stopFx(); end.go(); return; }
-        if (end && end.say) { await end.say(); if (!o.place.isConnected) return; }
+        if (end && end.say) saying = end.say();
         o.work.removeEventListener('click', tap); o.work.classList.remove('done-tap', 'done-pop'); stopFx(); res('replay');
       });
     }));
@@ -113,13 +116,13 @@
   }
   function hideWin() { $('win').classList.remove('on'); winDone = null; winEnd = null; }
   function initWin() {
-    $('replay').addEventListener('click', async () => {
+    $('replay').addEventListener('click', () => {
       const f = winDone, end = winEnd;
       if (!f) return;
-      winEnd = null;
-      if (end && end.go) { hideWin(); end.go(); return; }
-      if (end && end.say) { winDone = null; stopFx(); await end.say(); }     // the win screen stays until it is said
-      hideWin(); f('replay');
+      hideWin();
+      if (end && end.go) { end.go(); return; }
+      if (end && end.say) saying = end.say();                  // never wait here: a pause looks like a frozen game
+      f('replay');
     });
     $('next').addEventListener('click', () => { const f = winDone; hideWin(); f && f('next'); });
   }
@@ -142,6 +145,6 @@
     return () => { cancel(); btn.removeEventListener('pointerdown', down); };
   }
 
-  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, finish, backdrop, hideWin, initWin, setEnding, hold };
+  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, finish, backdrop, hideWin, initWin, setEnding, said, hold };
   K.games = K.games || {}; // each file in js/games/ adds itself here
 })();
