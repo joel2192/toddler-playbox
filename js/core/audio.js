@@ -179,6 +179,16 @@
       env(g, t, 0.4, 0.006, 0.12); n.connect(bp).connect(g).connect(master); n.start(t, i * 0.2); n.stop(t + 0.14);
     });
   }
+  // A toy put down in a wooden box; v (0–1) is how loud.
+  function knock(v) { if (running()) { const t = ac.currentTime; thunk(t, 0.7 * v, 170); thunk(t + 0.13, 0.2 * v, 200); } }
+  // One quiet breath of someone asleep.
+  let lastSnore = -9;
+  function snore() {
+    if (!running() || ac.currentTime - lastSnore < 1.8) return;
+    const t = lastSnore = ac.currentTime, n = noise(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    n.loop = true; lp.type = 'lowpass'; lp.frequency.setValueAtTime(260, t); lp.frequency.linearRampToValueAtTime(520, t + 0.7); lp.frequency.linearRampToValueAtTime(240, t + 1.5);
+    env(g, t, 0.12, 0.7, 1.5); n.connect(lp).connect(g).connect(master); n.start(t); n.stop(t + 1.6);
+  }
   function thunk(t, v, f0) {
     const o = ac.createOscillator(), og = ac.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.2);
@@ -198,5 +208,5 @@
     thunk(t + 0.36, 1, 150); thunk(t + 0.56, 0.4, 175); thunk(t + 0.68, 0.15, 190);
   }
 
-  K.audio = { load, unlock, running, play, say, stopVoice, setPcm, has, ctx, fx: { ding, no, drop, scrub, munch } };
+  K.audio = { load, unlock, running, play, say, stopVoice, setPcm, has, ctx, fx: { ding, no, drop, scrub, munch, knock, snore } };
 })();

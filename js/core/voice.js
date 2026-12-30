@@ -1,6 +1,6 @@
 /* voice.js — the words games say, and parents' own recordings of them.
    Every word has a key: 'item:<id>' (a piece, e.g. item:n1), 'color:<key>',
-   'size:<thing>-<n>' (big / middle / small bowl…), or 'great'.
+   'size:<thing>-<n>' (big / middle / small bowl…), 'tidy:<when>', or 'great'.
    speak(key, sound, tts) plays, in order of preference:
      1. the parent's recording for that key (made in parent mode),
      2. the recording that ships with the app (sound id from content/sounds.json),

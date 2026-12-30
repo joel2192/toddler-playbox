@@ -20,6 +20,7 @@
     close: w => I('<path d="M6 6l12 12M18 6 6 18"/>', w),
     back: w => I('<path d="M15 5l-7 7 7 7"/>', w),
     undo: w => I('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', w),
+    moon: w => I('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>', w),
     star: w => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc93c" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>`
   };
 
@@ -55,8 +56,16 @@
   }
 
   // Win screen. Resolves with 'replay' or 'next'.
-  let winDone = null;
+  // Every finished game goes through win() or finish(). ending() (set by tidy.js) may change what comes next:
+  //   { icon, label, go } – the button leaves the game instead; { say } – something is said before the next game.
+  let winDone = null, winEnd = null, ending = () => null;
+  const setEnding = fn => { ending = fn; };
+  function endButton(b, end, w) {
+    b.innerHTML = end && end.icon ? end.icon : ICON.restart(w);
+    b.setAttribute('aria-label', end && end.label ? end.label : '再玩一次');
+  }
   function win(o = {}) {
+    winEnd = ending(); endButton($('replay'), winEnd, 52);
     $('next').hidden = !o.next;
     $('win').classList.add('on');
     confetti(o.colors || Object.values(K.content.theme.colors).map(c => c.hex));
@@ -69,6 +78,7 @@
   function finish(o) {
     const bounce = () => { o.work.classList.remove('done-pop'); void o.work.offsetWidth; o.work.classList.add('done-pop'); };
     const tap = () => { bounce(); K.audio.fx.ding(); sparks(o.work, (o.colors || [])[0] || '#ffc93c'); };
+    const end = ending();
     o.work.addEventListener('click', tap);
     o.work.classList.add('done-tap');
     bounce();
@@ -81,7 +91,13 @@
     }).then(() => new Promise(res => {
       if (!o.place.isConnected) return;
       o.place.innerHTML = `<div class="done-row"><button class="big done-again" aria-label="再玩一次">${ICON.restart(56)}</button></div>`;
-      o.place.querySelector('.done-again').addEventListener('click', () => {
+      const b = o.place.querySelector('.done-again');
+      endButton(b, end, 56);
+      b.addEventListener('click', async () => {
+        if (b.disabled) return;
+        b.disabled = true;
+        if (end && end.go) { stopFx(); end.go(); return; }
+        if (end && end.say) { await end.say(); if (!o.place.isConnected) return; }
         o.work.removeEventListener('click', tap); o.work.classList.remove('done-tap', 'done-pop'); stopFx(); res('replay');
       });
     }));
@@ -95,9 +111,16 @@
     el.style.backgroundImage = src ? `url('${encodeURI(src)}')` : '';
     el.hidden = !src;
   }
-  function hideWin() { $('win').classList.remove('on'); winDone = null; }
+  function hideWin() { $('win').classList.remove('on'); winDone = null; winEnd = null; }
   function initWin() {
-    $('replay').addEventListener('click', () => { const f = winDone; hideWin(); f && f('replay'); });
+    $('replay').addEventListener('click', async () => {
+      const f = winDone, end = winEnd;
+      if (!f) return;
+      winEnd = null;
+      if (end && end.go) { hideWin(); end.go(); return; }
+      if (end && end.say) { winDone = null; stopFx(); await end.say(); }     // the win screen stays until it is said
+      hideWin(); f('replay');
+    });
     $('next').addEventListener('click', () => { const f = winDone; hideWin(); f && f('next'); });
   }
 
@@ -119,6 +142,6 @@
     return () => { cancel(); btn.removeEventListener('pointerdown', down); };
   }
 
-  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, finish, backdrop, hideWin, initWin, hold };
+  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, finish, backdrop, hideWin, initWin, setEnding, hold };
   K.games = K.games || {}; // each file in js/games/ adds itself here
 })();

@@ -21,6 +21,10 @@ def drag(pg, piece, target):
 # ---- content check: catches content edits that land in the wrong place ----
 import json
 NOLAST="if(!sessionStorage.getItem('keepLast'))localStorage.removeItem('kid.last')"  # each test starts from home unless it tests reopening
+# the calm ending (tidy) would stop a test that finishes several games, so it is off except in its own tests
+def no_tidy(target):
+    g=J('games.json'); g['tidy']['after']=0
+    target.route('**/content/games.json', lambda r: r.fulfill(body=json.dumps(g), content_type='application/json'))
 J = lambda f: json.load(open(os.path.join(ROOT, 'content', f), encoding='utf-8'))
 items = {i['id'] for i in J('items.json')}; games = J('games.json'); sounds = J('sounds.json')
 problems = []
@@ -81,6 +85,12 @@ problems += [f'size: unknown item {i}' for i in zcfg['animals']+[t['item'] for t
 problems += [f'size {k}: missing picture {t[f]}' for k,t in zcfg['themes'].items() for f in ('background','after') if f in t and not os.path.isfile(os.path.join(ROOT,t[f]))]
 if len(zcfg['names'])!=len(zcfg['sizes']) or any(b>a*.75 for a,b in zip(zcfg['sizes'],zcfg['sizes'][1:])): problems.append('size: sizes need a name each and must be clearly different')
 
+tcfg=games['tidy']
+problems += [f'tidy: unknown toy {i}' for i in tcfg['always']+[i for v in tcfg['toys'].values() for i in v] if i not in items]
+problems += [f'tidy: unknown game {g}' for g in list(tcfg['toys'])+tcfg['endless'] if g not in games['order']]
+problems += [f'tidy: missing picture {tcfg[k]}' for k in ('open','closed','dusk','night') if not os.path.isfile(os.path.join(ROOT,tcfg[k]))]
+if len(set(tcfg['always'])) < tcfg['count']: problems.append('tidy: "always" needs at least "count" toys')
+
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
@@ -90,7 +100,7 @@ if problems: sys.exit(1)
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
-    pg=b.new_page(viewport={'width':820,'height':1100}); pg.add_init_script(NOLAST)
+    pg=b.new_page(viewport={'width':820,'height':1100}); pg.add_init_script(NOLAST); no_tidy(pg)
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m: m.type=='error' and errs.append(m.text))
     # count audio calls
@@ -225,7 +235,7 @@ try:
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required',
         '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
     ctx=b.new_context(viewport={'width':820,'height':1100}); ctx.grant_permissions(['microphone'],origin='http://localhost:8765')
-    pg=ctx.new_page(); pg.add_init_script(NOLAST); errs=[]
+    pg=ctx.new_page(); pg.add_init_script(NOLAST); no_tidy(pg); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     pg.add_init_script("""window.__log=[];const _o=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.__log.push('buf:'+(this.buffer?this.buffer.duration.toFixed(2):'?'));return _o.apply(this,a)};
@@ -270,7 +280,7 @@ try:
 
     # ---- phone: every game plays "great" when done, every screen fits, boards rotate, scenery, drop box ----
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
-    pg=b.new_page(viewport={'width':390,'height':844}); pg.add_init_script(NOLAST); errs=[]
+    pg=b.new_page(viewport={'width':390,'height':844}); pg.add_init_script(NOLAST); no_tidy(pg); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     pg.add_init_script("""window.__log=[];const _s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{window.__log.push('say:'+u.text);try{_s(u)}catch(e){}}""")
@@ -478,7 +488,7 @@ try:
     # ---- image art: swap one item to a picture and check it renders and plays ----
     import json
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
-    pg=b.new_page(viewport={'width':820,'height':1100}); pg.add_init_script(NOLAST); errs=[]
+    pg=b.new_page(viewport={'width':820,'height':1100}); pg.add_init_script(NOLAST); no_tidy(pg); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     items=json.load(open(os.path.join(ROOT,'content/items.json')))
@@ -497,10 +507,67 @@ try:
     print('errors', errs)
     b.close()
 
+    # ---- tidy: the calm ending after a few games ----
+    b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+    pg=b.new_page(viewport={'width':390,'height':844}); pg.add_init_script(NOLAST); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
+    tg=J('games.json'); tg['tidy'].update(hintMs=700, helpMs=1500, endlessMs=600)
+    pg.route('**/content/games.json', lambda r: r.fulfill(body=json.dumps(tg), content_type='application/json'))
+    pg.add_init_script("""window.__log=[];speechSynthesis.speak=u=>{window.__log.push('say:'+u.text);setTimeout(()=>u.onend&&u.onend(),1200)}""")
+    said=lambda t: any(t in x for x in pg.evaluate('window.__log'))
+    def open_app(): pg.goto('http://localhost:8765/index.html'); pg.click('#gob'); pg.wait_for_timeout(600)
+    def slow():   # long idle times: nothing moves by itself
+        pg.evaluate("Object.assign(Kid.content.games.tidy,{hintMs:60000,helpMs:60000})")
+    def board():
+        for _ in range(12):
+            if not pg.locator('.tray .piece').count(): break
+            pc=pg.locator('.tray .piece').first; drag(pg,pc,pg.locator(f'.pz-hole[data-id="{pc.get_attribute("data-id")}"]')); pg.wait_for_timeout(250)
+        pg.wait_for_selector('#win.on')
+    open_app(); slow(); pg.click(cs('puzzle','num')); pg.click('[data-mode=num]'); pg.wait_for_timeout(300)
+    board(); early=pg.locator('#replay svg').count()==1; pg.click('#replay'); pg.wait_for_timeout(300)
+    print('tidy: the first game just goes on', early and pg.locator('.pz-board').count()==1 and pg.locator('#dusk.on').count()==0)
+    board(); pg.click('#replay'); pg.wait_for_timeout(400)
+    waits=pg.locator('#win.on').count()==1; pg.wait_for_selector('#win:not(.on)',state='attached',timeout=9000); pg.wait_for_timeout(200)
+    print('tidy: before the last game it is said, and evening falls', waits and said('再玩一個') and pg.locator('#dusk.on').count()==1 and pg.locator('.tray .piece').count()>0)
+    # the last one ends with ui.finish (jigsaw, bath): its button leads to the box as well
+    pg.evaluate("(()=>{const v=document.getElementById('view');v.insertAdjacentHTML('beforeend','<i id=fw></i><div id=fp style=\"position:fixed;inset:300px 0 auto;z-index:50\"></div>');Kid.ui.finish({work:document.getElementById('fw'),place:document.getElementById('fp'),viewMs:50})})()")
+    pg.wait_for_selector('.done-again .td-btn'); pg.wait_for_timeout(600); pg.click('.done-again'); pg.wait_for_timeout(900)
+    n_t=tcfg['count']
+    print('tidy: after the last game come the toys, no way home', pg.locator('.td-toy').count()==n_t and not pg.locator('#home').is_visible() and pg.locator('#dusk.on').count()==0 and said('玩具要回家'))
+    print('tidy: a toy from the game just played', pg.evaluate("[...document.querySelectorAll('.td-toy')].some(e=>Kid.content.games.tidy.toys.puzzle.includes(e.dataset.id))"))
+    # dropped on the floor it stays there; dropped on the box or just tapped it goes in
+    t=pg.locator('.td-toy').first; a=t.bounding_box(); pg.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2); pg.mouse.down(); pg.mouse.move(200,150,steps=5); pg.mouse.up(); pg.wait_for_timeout(500)
+    c=t.bounding_box(); print('tidy: left on the floor, it stays there', abs(c['x']+c['width']/2-200)<4 and abs(c['y']+c['height']/2-150)<4 and pg.locator('.td-toy.in').count()==0)
+    drag(pg,t,pg.locator('.td-face')); pg.wait_for_timeout(700); one=pg.locator('.td-toy.in').count()
+    t=pg.locator('.td-toy:not(.in)').first; a=t.bounding_box(); pg.mouse.click(a['x']+a['width']/2,a['y']+a['height']/2); pg.wait_for_timeout(700)
+    print('tidy: dragged in, tapped in', one==1 and pg.locator('.td-toy.in').count()==2)
+    # a reload does not get out of it; left alone the toys go home and the lid shuts by itself
+    open_app(); print('tidy: a reload does not skip it', pg.locator('.td-toy').count()==n_t)
+    pg.wait_for_selector('.td-asleep',timeout=40000); pg.wait_for_timeout(1500)
+    print('tidy: left alone, it finishes by itself', pg.locator('.td-toy.in').count()==n_t and said('晚安') and pg.locator('#fx').evaluate("c=>!c.width||!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x)"))
+    open_app(); night=pg.locator('.td-asleep').count()==1
+    pg.click('.td-wake'); pg.mouse.click(200,600); pg.wait_for_timeout(300); still=pg.locator('.td-asleep').count()==1
+    hold(pg,'.td-wake',games['parentHoldMs']+300); pg.wait_for_timeout(300)
+    print('tidy: stays asleep until a parent holds the moon', night and still and pg.locator('.hm').count()==1, night, still)
+    # after a rest the app opens on a new day; a game without an end counts when it was played for a while
+    pg.evaluate("localStorage.setItem('kid.tidy',JSON.stringify({games:['size','size','size'],asleep:true,t:Date.now()-2*3600e3}))"); open_app()
+    print('tidy: a new day after a rest', pg.locator('.hm').count()==1)
+    pg.click('[data-go=numbers]'); pg.wait_for_timeout(900); hold(pg,'#home'); pg.click('[data-go=numbers]'); pg.wait_for_timeout(100)
+    print('tidy: number cards count too', pg.evaluate("JSON.parse(localStorage.getItem('kid.tidy')).games.length")==1)
+    # every screen size: toys apart from the lid's reach, all of them and the box on the screen
+    bad=[]
+    for w,h in [(390,844),(375,667),(820,1180),(1180,820),(844,390)]:
+        pg.set_viewport_size({'width':w,'height':h}); pg.evaluate("localStorage.setItem('kid.tidy',JSON.stringify({games:['size','feed','puzzle'],asleep:false,t:Date.now()}))"); open_app()
+        if not pg.evaluate("[...document.querySelectorAll('.td-toy')].every(e=>{const r=e.getBoundingClientRect();return r.width>=48&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})"): bad.append((w,h))
+    print('tidy: fits phones and tablets, upright and sideways', not bad, bad)
+    print('errors', errs)
+    b.close()
+
     # ---- touch: two fingers at once, and the guard against accidental gestures ----
     b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':820,'height':1100},has_touch=True)
-    pg=ctx.new_page(); pg.add_init_script(NOLAST); errs=[]
+    pg=ctx.new_page(); pg.add_init_script(NOLAST); no_tidy(pg); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route(lambda u: not u.startswith('http://localhost'), lambda r: r.abort())
     # Record whether the page blocked each touch (window listeners run after the app's document listeners).

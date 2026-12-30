@@ -338,3 +338,38 @@ body.at-exploring .bar button{pointer-events:auto}
 .sz-spot.happy .sz-animal{animation:hop .7s ease 2}
 .sz-tray{display:flex;justify-content:center;align-items:flex-end;gap:2%;max-width:680px;margin:16px auto 0;min-height:0;padding:10px}
 .sz-tray .slot{width:calc(var(--a)*var(--s));flex:none}
+
+/* ---- 收玩具 (tidy.js): the calm ending ---- */
+#dusk{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 2s;background:linear-gradient(#ff8a3d,#ffb36b 45%,#b77ac0);mix-blend-mode:multiply}
+#dusk.on{opacity:.38}
+.td-btn{display:block;width:80%;height:80%;margin:auto;object-fit:contain}
+.big .td-btn{width:92px;height:92px;margin-top:-10px}
+.td-room{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100vw,calc(100vh*941/1672));width:max(100vw,calc(100svh*941/1672));aspect-ratio:941/1672;pointer-events:none}
+.td-room img{position:absolute;inset:0;width:100%;height:100%}
+.td-night{opacity:var(--night,0);transition:opacity 1.6s}
+.td-play{position:relative;height:100%;width:min(100vw,calc(100vh*.5628));width:min(100vw,calc(100svh*.5628));touch-action:none;isolation:isolate;filter:brightness(calc(1 - var(--night,0)*.28));transition:filter 1.6s}
+.td-box{position:absolute;left:0;top:var(--box-top);width:100%;aspect-ratio:1;pointer-events:none}
+.td-lid{z-index:1;clip-path:inset(0 0 53.9% 0);transform-origin:50% 46%}
+.td-back{z-index:1;clip-path:inset(45.8% 0 0 0)}
+.td-front{z-index:3;clip-path:inset(54.8% 0 0 0)}
+.td-shut{z-index:4;visibility:hidden}
+.td-face{z-index:5}
+.td-face svg{width:100%;height:100%}
+.td-toy{position:absolute;z-index:6}
+.td-toy.fly{z-index:7}
+.td-toy.in,.td-toy.fly.in{z-index:2;pointer-events:none}
+.td-toy.nudge{animation:td-nudge .9s ease-in-out}
+.td-close{position:absolute;z-index:8;left:4%;width:92%;top:var(--box-top);aspect-ratio:1/.85;border:0;background:none;touch-action:none}
+.td-wake{position:absolute;right:16px;top:14px;z-index:9;opacity:.55}
+.td-ready .td-lid{animation:td-lid 1.8s ease-in-out infinite}
+.td-closing .td-lid{transform:scaleY(.04);transition:transform .38s ease-in}
+.td-asleep .td-shut{visibility:visible}
+.td-asleep :is(.td-lid,.td-back,.td-front,.td-toy){visibility:hidden}
+.td-asleep :is(.td-shut,.td-face){transform-origin:50% 82%;animation:td-breathe 4.5s ease-in-out infinite}
+.td-blink{transform-origin:50% 67%;animation:td-blink 4s infinite}
+.td-yawn{transform-origin:50% 72.4%;animation:td-yawn 1.8s ease-in-out infinite}
+@keyframes td-nudge{25%{translate:0 -10px;rotate:-6deg}50%{translate:0 0;rotate:5deg}75%{translate:0 -5px;rotate:-3deg}}
+@keyframes td-lid{50%{transform:scaleY(.8)}}
+@keyframes td-breathe{50%{transform:scale(1.012,1.03)}}
+@keyframes td-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@keyframes td-yawn{0%,100%{transform:scale(.7,.4)}50%{transform:none}}

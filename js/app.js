@@ -27,15 +27,19 @@
     if (cur && cur.unmount) cur.unmount();
     cur = null; U.hideWin(); U.stopFx(); A.stopVoice(); U.backdrop(null);
     view.innerHTML = '';
+    K.tidy.moved(id); K.tidy.dusk();
+    const end = K.tidy.due() || K.tidy.asleep();       // time to put the toys away: every way leads there
     const G = K.content.games, ART = K.art;
     // 'choose:<game>' or 'choose:<game>@<group>' — a group is one home stop for part of a game's choices
     const [sub, gid] = String(id).startsWith('choose:') ? id.slice(7).split('@') : [''];
     const chooseOf = sub && K.games[sub] && K.games[sub].choices ? sub : null;
     const group = chooseOf && gid ? (G[chooseOf].homeGroups || []).find(x => x.id === gid) : null;
-    route = chooseOf ? id : K.games[id] ? id : 'home';
-    homeBtn.hidden = route === 'home';
+    route = end ? 'tidy' : chooseOf ? id : K.games[id] ? id : 'home';
+    homeBtn.hidden = route === 'home' || end;
     $('pa').hidden = route !== 'home';   // parent mode: from the home screen only
-    if (route === 'home') {
+    if (end) {
+      cur = K.tidy.mount(view);
+    } else if (route === 'home') {
       const l = K.home.last();
       const stops = G.order.filter(g => K.games[g]).flatMap(g => G[g].homeGroups
         ? G[g].homeGroups.map(x => ({ id: g + '@' + x.id, go: `choose:${g}@${x.id}`, label: x.label, tile: x.map && G[g].homeGroups.length > 1 ? K.home.groupTile(K.games[g], x) : K.games[g].tile() }))
@@ -63,7 +67,7 @@
   const start = d => {
     d = d || {};
     K.assets.load()
-      .then(() => { U.hold(homeBtn, K.content.games.homeHoldMs, () => go('home')); K.parent.init(); const back = !d.route && K.home.resume(K.content.games.resumeMs);   // reopened soon after: straight back to that game
+      .then(() => { U.hold(homeBtn, K.content.games.homeHoldMs, () => go('home')); K.parent.init(); K.tidy.init(() => go('home')); const back = !d.route && K.home.resume(K.content.games.resumeMs);   // reopened soon after: straight back to that game
         if (back) go(back.route, null, back.mode); else go(d.route || 'home', d.state); return K.voice.init(); })
       .catch(err => { console.error(err); view.innerHTML = '<p class="sr">內容載入失敗</p>'; });
   };

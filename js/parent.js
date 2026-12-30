@@ -12,7 +12,7 @@
   let box, gate, screen = null, game = null;
 
   const words = id => (K.games[id] && K.games[id].voices ? K.games[id].voices() : []);
-  const shared = () => [{ key: 'great', label: '好棒（每個遊戲完成時）', icon: `<span class="pa-star">${U.ICON.star(40)}</span>`, sound: 'great', tts: [['好棒', 'zh-TW']] }];
+  const shared = () => [{ key: 'great', label: '好棒（每個遊戲完成時）', icon: `<span class="pa-star">${U.ICON.star(40)}</span>`, sound: 'great', tts: [['好棒', 'zh-TW']] }, ...K.tidy.voices()];
   const SRC = { mine: '我的錄音', app: '原本錄音', tts: '語音合成' };
 
   // ---- gate: a sum with three answers ----

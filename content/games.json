@@ -3,6 +3,18 @@
   "homeHoldMs": 1000,
   "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
+  "tidy": {
+    "after": 3, "count": 5, "endless": ["animals", "numbers"], "endlessMs": 30000,
+    "gapMs": 1800000, "restMs": 3600000, "hintMs": 10000, "helpMs": 30000,
+    "open": "img/tidy/box-open.png", "closed": "img/tidy/box-closed.png", "dusk": "img/tidy/room-dusk.jpg", "night": "img/tidy/room-night.jpg", "sky": "#ffd0a3",
+    "toys": {
+      "puzzle": ["star", "heart", "circle"], "dropbox": ["square", "tri", "hex"], "colors": ["star", "circle", "square"],
+      "jigsaw": ["plane", "excavator", "fire-truck"], "numbers": ["n1", "n2", "n3"], "listen": ["bus", "orange", "scooter"],
+      "feed": ["carrot", "corn", "honey"], "size": ["bowl", "chair"]
+    },
+    "always": ["car", "train", "boat", "apple", "banana"]
+  },
+
   "puzzle": {
     "label": "形狀拼板",
     "defaultSet": "num",

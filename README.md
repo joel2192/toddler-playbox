@@ -15,6 +15,16 @@
 - 躲貓貓：點乾草堆或樹叢，躲在後面的動物就跳出來（遮擋物在 games.json 的 peekaboo；base 是圖片底邊的位置，rise 是動物跳多高，矮的遮擋物要小一點腳才不會露出來）
 - 大小配對：大中小三隻同樣的動物，把一樣大的碗、椅子或床拖給牠（games.json 的 size；floor 是動物站的地板離背景圖底部的比例）
 
+### 收玩具（結束儀式）
+
+玩完幾個遊戲後，天色變黃昏，小孩把玩具收進箱子、蓋上蓋子，箱子睡著。目的是讓孩子自己好好結束，所以沒有放錯、沒有星星和紙片。
+
+- 設定在 games.json 的 `tidy`：`after` 玩幾個後開始收（0 = 關掉）、`count` 幾個玩具、`toys` 每個遊戲會留下什麼玩具、`always` 不夠時補的玩具。
+- 數字和動物按按看沒有「完成」，玩超過 `endlessMs` 再離開就算一個（`endless`）。
+- 超過 `hintMs` 沒人動，玩具會晃一下；超過 `helpMs` 會自己走進箱子，不會卡住。
+- 睡著後，家長按住右上角的月亮（跟家長模式一樣久）才重新開始；放著超過 `restMs`（1 小時）再打開也會重新開始。隔 `gapMs`（30 分鐘）沒玩，次數重算。
+- 三句話可以在家長模式的「共用」換成自己的聲音。
+
 ## 架構
 
 分成三層，互不干擾：
@@ -42,6 +52,7 @@ js/core/
   touch.js            多指拖曳、防誤觸
   ui.js               結束畫面、紙片、火花、圖示
 js/games/             puzzle.js、dropbox.js、colors.js、stack.js、jigsaw.js、numbers.js、animals.js、listen.js、wash.js、feed.js、peekaboo.js、size.js
+js/tidy.js            收玩具：算玩了幾個、收玩具畫面、睡覺
 js/app.js             首頁、切換遊戲、記住進度
 tests/run.py          自動測試（含圖片拼片）
 ```
