@@ -116,12 +116,12 @@
   "peekaboo": {
     "label": "躲貓貓", "count": 4, "viewMs": 700, "greatPauseMs": 1000,
     "sets": {
-      "animal": {"cover": "img/peekaboo/farm-haystack.png", "base": 0.857},
-      "forest": {"cover": "img/peekaboo/forest-bush.png", "base": 0.83},
-      "ocean": {"cover": "img/peekaboo/ocean-coral.png", "base": 0.863},
-      "savanna": {"cover": "img/peekaboo/savanna-grass.png", "base": 0.807},
-      "polar": {"cover": "img/peekaboo/polar-snow.png", "base": 0.754},
-      "dino": {"cover": "img/peekaboo/dino-fern.png", "base": 0.795}
+      "animal": {"cover": "img/peekaboo/farm-haystack.png", "base": 0.857, "rise": 0.5},
+      "forest": {"cover": "img/peekaboo/forest-bush.png", "base": 0.83, "rise": 0.5},
+      "ocean": {"cover": "img/peekaboo/ocean-coral.png", "base": 0.863, "rise": 0.38},
+      "savanna": {"cover": "img/peekaboo/savanna-grass.png", "base": 0.807, "rise": 0.42},
+      "polar": {"cover": "img/peekaboo/polar-snow.png", "base": 0.754, "rise": 0.38},
+      "dino": {"cover": "img/peekaboo/dino-fern.png", "base": 0.795, "rise": 0.42}
     }
   },
   "size": {

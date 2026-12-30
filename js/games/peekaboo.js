@@ -40,7 +40,7 @@
         U.backdrop(K.content.games.animals.sets[st.set].background);
         box.innerHTML = st.animals.map((id, i) => {
           const s = item(id), up = st.found.includes(id);
-          return `<button class="pk-spot${up ? ' up' : ''}" data-id="${ART.esc(id)}" aria-label="${up ? ART.esc(s.label.zh) : '躲起來的動物'}" style="--i:${i};--base:${c.base}">` +
+          return `<button class="pk-spot${up ? ' up' : ''}" data-id="${ART.esc(id)}" aria-label="${up ? ART.esc(s.label.zh) : '躲起來的動物'}" style="--i:${i};--base:${c.base};--rise:${c.rise}">` +
             `<span class="pk-animal">${ART.piece(s)}</span><img class="pk-cover" src="${ART.esc(c.cover)}" alt="" draggable="false"></button>`;
         }).join('');
       }
