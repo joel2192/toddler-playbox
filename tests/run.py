@@ -440,6 +440,19 @@ try:
     finish_all('.tray .piece:not([data-busy])', lambda pc: f'.sz-spot[data-n="{pc.get_attribute("data-id")}"]', 500)
     pg.wait_for_function("document.querySelector('#win.on')", timeout=9000); great_after('size', 3000)
     pg.click('#replay'); pg.wait_for_timeout(300); print('size: a new game starts', pg.locator('.tray .piece').count()==n_sz and pg.locator('.sz-thing').count()==0)
+    # in the background: silent at once, nothing new starts, and the question comes again on return
+    start('listen'); pg.evaluate("""()=>{let h=false;Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});
+      window.__hide=v=>{h=v;document.dispatchEvent(new Event('visibilitychange'))};const mp=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__log.push('element');return mp.call(this)};Kid.content.games.listen.repeatMs=500}""")
+    pg.click('.lf-say'); pg.wait_for_timeout(400); pg.evaluate("()=>{__hide(true);window.__log=[]}"); pg.wait_for_timeout(2500)
+    pg.evaluate("()=>{Kid.voice.great();Kid.audio.play('great');Kid.audio.say([['x','zh-TW']]);Kid.audio.fx.ding()}"); pg.wait_for_timeout(700)
+    quiet=[x for x in pg.evaluate('window.__log') if not x.startswith('play:')]   # 'play:' only notes that a game asked
+    pg.evaluate("()=>{__hide(false)}"); pg.wait_for_timeout(1800); back=[x for x in pg.evaluate('window.__log') if '在哪裡' in x]
+    print('background: silent, and asks again on return', not quiet and bool(back), quiet, back[:1])
+    # speech of two parts that is interrupted must not go on with its second part
+    said=pg.evaluate("""async()=>{const S=speechSynthesis,real=S.speak,out=[];let cur=null;const w=ms=>new Promise(r=>setTimeout(r,ms));
+      S.speak=u=>{out.push(u.text);cur=u;u.__t=setTimeout(()=>u.onend&&u.onend(),500)};const rc=S.cancel;S.cancel=()=>{if(cur){clearTimeout(cur.__t);const c=cur;cur=null;c.onerror&&c.onerror()}};
+      Kid.audio.say([['one','en-US'],['two','en-US']]);await w(200);Kid.audio.say([['new','en-US']]);await w(1200);S.speak=real;S.cancel=rc;return out}""")
+    print('interrupted speech does not go on', said==['one','new'], said)
     # wash: rubbing beside the animal or only a part of it is not enough; all of it is; then another animal
     start('wash'); pg.wait_for_selector('.ws-mud')
     def mud(): return pg.evaluate("(()=>{const c=document.querySelector('.ws-mud'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>110)n++;return n})()")

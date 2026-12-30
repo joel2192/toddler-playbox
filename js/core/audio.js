@@ -6,6 +6,8 @@
    3. iOS can suspend the audio engine (app switch, phone call); any later tap resumes it.
    4. audioSession 'playback' lets sound play even with the silent switch on (newer iPadOS).
    5. Only one "voice" (recording or speech) at a time: a new one stops the old one.
+   6. Silence while the page is in the background: whatever is being said stops, and nothing new starts
+      (games' timers go on running there, so play(), say() and the effects refuse by themselves).
    play() and say() return a Promise that resolves when the voice has finished,
    so games can wait for it instead of guessing delays. */
 (function () {
@@ -23,7 +25,7 @@
     } catch (e) {}
     return ac;
   }
-  const running = () => !!ac && ac.state === 'running';
+  const running = () => !!ac && ac.state === 'running' && !document.hidden;
 
   function load(name, url) {
     try { raw[name] = fetch(url).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); } catch (e) { raw[name] = Promise.resolve(null); }
@@ -56,7 +58,12 @@
     Object.keys(raw).forEach(decode);
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, () => { if (ac && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } }, true));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } });
+  const asleep = () => { stopVoice(); if (ac) { try { ac.suspend(); } catch (e) {} } };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) asleep();
+    else if (ac && ac.state !== 'running') { try { ac.resume(); } catch (e) {} }
+  });
+  window.addEventListener('pagehide', asleep);
 
   function stopVoice() {
     live.forEach(s => { try { s.stop(); } catch (e) {} });
@@ -72,12 +79,14 @@
   // make the next recording (often "great" right after a spoken word) silent: wake it up first.
   function play(name) {
     stopVoice();
+    if (document.hidden) return Promise.resolve();
     if (ac && buf[name] && ac.state !== 'running') {
       return Promise.race([ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 400))]).then(() => start(name));
     }
     return start(name);
   }
   function start(name) {
+    if (document.hidden) return Promise.resolve();
     return new Promise(res => {
       const done = () => res();
       if (running() && buf[name]) {
@@ -130,10 +139,14 @@
   let sayDone = null;
   function say(parts) {
     stopVoice();
+    if (document.hidden) return Promise.resolve();
     return new Promise(res => {
       sayDone = res;                      // stopVoice() resolves it, so nothing waits forever
       sayTimer = setTimeout(async () => {
-        for (const [t, l] of parts) await speakOne(t, l || 'zh-TW');
+        for (const [t, l] of parts) {
+          if (sayDone !== res) return;    // stopped in the middle: do not say the rest over the next voice
+          await speakOne(t, l || 'zh-TW');
+        }
         if (sayDone === res) sayDone = null;
         res();
       }, 80);

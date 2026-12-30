@@ -62,9 +62,9 @@
       async function ask() {
         const me = ++run;
         const s = item(st.rounds[st.round].target);
-        // reopened straight into this game: no sound is allowed until the start button is pressed
-        while (!A.running()) { await U.wait(300); if (me !== run) return; }
         for (let i = 0; i <= cfg.repeats; i++) {
+          // no sound is possible before the start button (reopened straight into this game) or in the background: wait
+          while (!A.running()) { await U.wait(300); if (me !== run) return; }
           sayBtn.classList.add('on');
           await V.speak('item:' + s.id, s.sound, [[cfg.ask.replace('{name}', s.label.zh), 'zh-TW']]);
           if (me !== run) return;
