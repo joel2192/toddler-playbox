@@ -125,11 +125,11 @@
     }
   },
   "size": {
-    "label": "大小配對", "sizes": [1, 0.64, 0.38], "names": ["大", "中", "小"], "greatPauseMs": 1000, "animals": ["bear", "panda", "rabbit", "cat", "dog", "pig", "elephant", "lion", "penguin"],
+    "label": "大小配對", "sizes": [1, 0.66, 0.42], "names": ["大", "中", "小"], "greatPauseMs": 1000, "animals": ["bear", "panda", "rabbit", "cat", "dog", "pig", "elephant", "lion", "penguin"],
     "themes": {
-      "bowl": {"item": "bowl", "after": "img/size/bowl-empty.png", "background": "img/size/table-portrait.jpg", "floor": 0.55},
-      "chair": {"item": "chair", "background": "img/size/room-portrait.jpg", "floor": 0.6},
-      "bed": {"item": "bed", "background": "img/size/room-portrait.jpg", "floor": 0.6}
+      "bowl": {"item": "bowl", "after": "img/size/bowl-empty.png", "fill": {"lion": "img/size/bowl-meat.png", "dog": "img/size/bowl-meat.png", "cat": "img/size/bowl-fish.png", "penguin": "img/size/bowl-fish.png", "bear": "img/size/bowl-fish.png", "rabbit": "img/size/bowl-carrot.png", "panda": "img/size/bowl-bamboo.png", "pig": "img/size/bowl-corn.png", "elephant": "img/size/bowl-apple.png"}, "background": "img/size/table-portrait.jpg", "floor": 0.55},
+      "chair": {"item": "chair", "stand": [0.5, 1.05, 0.72], "in": [0.5, 0.62, 0.68], "background": "img/size/room-portrait.jpg", "floor": 0.46},
+      "bed": {"item": "bed", "stand": [0.5, 1.05, 0.72], "in": [0.5, 0.52, 0.72], "front": "0 100%, 0 45%, 12% 42.5%, 20% 37%, 30% 34.8%, 50% 34%, 70% 34.8%, 80% 37%, 88% 42.5%, 100% 45%, 100% 100%", "background": "img/size/room-portrait.jpg", "floor": 0.46}
     }
   }
 }

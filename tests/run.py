@@ -79,6 +79,7 @@ problems += [f'peekaboo {k}: missing cover' for k,v in kcfg['sets'].items() if n
 zcfg=games['size']
 problems += [f'size: unknown item {i}' for i in zcfg['animals']+[t['item'] for t in zcfg['themes'].values()] if i not in items]
 problems += [f'size {k}: missing picture {t[f]}' for k,t in zcfg['themes'].items() for f in ('background','after') if f in t and not os.path.isfile(os.path.join(ROOT,t[f]))]
+problems += [f'size {k}: no food for {a}' for k,t in zcfg['themes'].items() if 'fill' in t for a in zcfg['animals'] if not os.path.isfile(os.path.join(ROOT,t['fill'].get(a,'-')))]
 if len(zcfg['names'])!=len(zcfg['sizes']) or any(b>a*.75 for a,b in zip(zcfg['sizes'],zcfg['sizes'][1:])): problems.append('size: sizes need a name each and must be clearly different')
 
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']

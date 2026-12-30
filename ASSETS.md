@@ -190,6 +190,8 @@
 - `table-portrait.png` / `table-portrait.jpg`：941 × 1672、不透明直向餐廳背景，下方寬敞桌面，放置大小配對物件。
 - `room-portrait.png` / `room-portrait.jpg`：941 × 1672、不透明直向臥室背景，下方平坦地板，放置大小配對物件。
 JPEG 品質皆為 88；透明道具四周留白、無地面投影。已接入（`games.json` 的 `size`）。
+- `bowl-meat／fish／carrot／bamboo／corn／apple.png`：同一個空碗，裡面放各動物的食物，由 `bowl-empty.png` 和 `img/food/`、`img/fruits/` 的圖合成。誰吃什麼在 `games.json` 的 `size.themes.bowl.fill`。
+- `img/food/meat.png`：帶骨肉，暫用圖，之後可用同檔名換成正式插畫（碗裡的肉也要跟著重做）。
 
 ## 不用另外做
 

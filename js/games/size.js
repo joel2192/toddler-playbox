@@ -1,5 +1,9 @@
 /* size.js — 大小配對: one animal in three sizes; give each its own bowl, chair or bed of the same size.
-   The empty slot in front of each animal is exactly as big as the thing that belongs there.
+   The empty slot at each animal is exactly as big as the thing that belongs there.
+   A bowl stands in front of its animal and holds what that animal eats (theme "fill"). Chairs and beds
+   have two poses in the content, [centre x, feet y, width] as parts of the thing: "stand" in front of
+   the empty slot, and "in" once it is there. "front" is the part of the thing that covers the animal
+   (the blanket), as a clip-path polygon.
    Sizes, animals and themes (thing, picture behind, where the floor is) come from
    content/games.json ("size"). Size number 0 is the biggest. */
 (function () {
@@ -37,21 +41,31 @@
         st = { theme: last.theme, animal: last.animal, spots: U.shuf(ns), tray: U.shuf(ns), done: [] };
         render();
       }
-      const placed = (t, thing) => `<span class="sz-thing">${t.after ? `<img src="${ART.esc(t.after)}" alt="" draggable="false">` : ART.piece(thing)}</span>`;
+      // The thing as this animal gets it, e.g. a bowl with fish for the cat.
+      const thingOf = t => { const s = item(t.item), f = t.fill && t.fill[st.animal]; return f ? { ...s, art: { type: 'image', src: f } } : s; };
+      const emptied = t => ({ ...item(t.item), art: { type: 'image', src: t.after } });
+      const placed = (t, thing) => `<span class="sz-thing">${ART.piece(t.after ? emptied(t) : thing)}</span>`;
+      const pose = p => `--ax:${p[0]};--ay:${p[1]};--aw:${p[2]}`;
+      const front = (t, thing) => t.front ? `<span class="sz-front" style="clip-path:polygon(${ART.esc(t.front)})">${ART.piece(thing)}</span>` : '';
       function render() {
-        const t = cfg.themes[st.theme], thing = item(t.item), s = item(st.animal);
+        const t = cfg.themes[st.theme], thing = thingOf(t), s = item(st.animal);
         U.backdrop(t.background);
         box.style.setProperty('--floor', t.floor);
-        row.innerHTML = st.spots.map(n => `<div class="sz-spot" data-n="${n}" role="img" aria-label="${ART.esc(cfg.names[n] + s.label.zh)}" style="--s:${cfg.sizes[n]}">` +
-          `<div class="sz-animal">${ART.piece(s)}</div><div class="sz-slot">${st.done.includes(n) ? placed(t, thing) : ART.recess(thing)}</div></div>`).join('');
+        row.innerHTML = st.spots.map(n => {
+          const done = st.done.includes(n);
+          const slot = `<div class="sz-slot">${done ? placed(t, thing) : ART.recess(t.after ? emptied(t) : thing)}</div>`;
+          const who = `<div class="sz-animal"><div>${ART.piece(s)}</div></div>`;
+          return `<div class="sz-spot${t.in ? ' pose' : ''}" data-n="${n}" role="img" aria-label="${ART.esc(cfg.names[n] + s.label.zh)}" style="--s:${cfg.sizes[n]};${t.in ? pose(done ? t.in : t.stand) : ''}">` +
+            (t.in ? `<div class="sz-box">${slot}${who}${done ? front(t, thing) : ''}</div>` : who + slot) + '</div>';
+        }).join('');
         tray.innerHTML = st.tray.map(n => `<div class="slot" style="--s:${cfg.sizes[n]}">${st.done.includes(n) ? '' :
           `<div class="piece" data-id="${n}" role="img" aria-label="${ART.esc(word(cfg, thing, n))}">${ART.piece(thing)}</div>`}</div>`).join('');
       }
 
       const stopDrag = K.drag(tray, {
         onDrop(p, info) {
-          const n = +p.dataset.id, game = st, t = cfg.themes[st.theme], thing = item(t.item);
-          const spot = K.hit(row.querySelectorAll('.sz-spot'), info.cx, info.cy);
+          const n = +p.dataset.id, game = st, t = cfg.themes[st.theme], thing = thingOf(t);
+          const spot = K.hit(row.querySelectorAll('.sz-spot'), info.cx, info.cy, t.in ? 0.5 : 0);
           if (!spot || st.done.includes(+spot.dataset.n)) return false;
           if (+spot.dataset.n !== n) {
             A.fx.no();
@@ -70,12 +84,16 @@
             if (st !== game) return;
             slot.innerHTML = `<span class="sz-thing">${ART.piece(thing)}</span>`;
             spot.classList.add('happy'); U.sparks(spot, item(st.animal).color.hex);
+            if (t.in) {                                     // hops onto the chair, or into bed and under the blanket
+              spot.style.cssText = `--s:${cfg.sizes[n]};${pose(t.in)}`;
+              setTimeout(() => { if (st === game) spot.querySelector('.sz-box').insertAdjacentHTML('beforeend', front(t, thing)); }, 330);
+            }
             if (t.after) {                                  // e.g. the porridge gets eaten up
               A.fx.munch();
               setTimeout(() => { if (st === game) slot.innerHTML = placed(t, thing); }, 800);
             }
             if (st.done.length < st.tray.length) return;
-            said.then(() => U.wait(t.after ? 700 : 200)).then(() => {
+            said.then(() => U.wait(t.after ? 700 : 900)).then(() => {
               if (st !== game) return;
               U.win().then(() => { if (st === game) newGame(); });
               U.wait(cfg.greatPauseMs).then(() => { if (st === game) V.great(); });
