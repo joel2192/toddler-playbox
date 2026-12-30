@@ -316,7 +316,7 @@ body.at-exploring .bar button{pointer-events:auto}
 /* ---- peekaboo (peekaboo.js): a field of hiding places. One place is --w wide; everything inside is in % of it.
    --base is where a cover picture's own bottom edge is, so all of them stand on the ground ---- */
 .pk{--w:min(34vw,19svh,240px);position:relative;height:calc(100svh - 132px);min-height:440px;max-width:720px;margin:0 auto;transition:opacity .2s}
-.pk.wait{opacity:0}
+.pk.wait{opacity:0;pointer-events:none;transition:none}
 .pk-spot{position:absolute;width:var(--w);height:var(--w);left:calc(var(--x)*100% - var(--w)/2);top:calc(var(--y)*100% - var(--base)*var(--w));z-index:var(--z);pointer-events:none}
 .pk-spot::before{content:'';position:absolute;left:6%;right:6%;top:calc(var(--base)*100% - 7%);height:11%;border-radius:50%;background:#1a3a2a24}
 .pk-spot button{border:0;padding:0;background:none;pointer-events:auto;touch-action:manipulation}

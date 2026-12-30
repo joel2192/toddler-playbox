@@ -429,6 +429,17 @@ try:
     pg.wait_for_function("document.querySelector('#win.on')", timeout=12000)
     great_after('peekaboo', 3000); pg.click('#replay'); pg.wait_for_selector('.pk:not(.wait) .pk-body'); pg.wait_for_timeout(200)
     print('peekaboo: a new game hides animals again', pg.locator('.pk-body').count()==n_pk and pg.locator('.pk-spot.out').count()==0)
+    # peekaboo on a slow line: nothing is shown until the covers are there, so no animal is seen uncovered
+    cx=b.new_context(viewport={'width':390,'height':844}); sp=cx.new_page()
+    def late(r): time.sleep(1.2); r.continue_()
+    sp.route('**/img/peekaboo/*', late); sp.goto('http://localhost:8765/index.html'); sp.click('#gob'); sp.wait_for_timeout(200)
+    sp.evaluate("document.querySelector('[data-go=peekaboo]').click()"); bare=0; shown=False
+    for _ in range(80):
+        r=sp.evaluate("(()=>{const f=document.querySelector('.pk');if(!f||f.classList.contains('wait'))return 0;const c=[...f.querySelectorAll('.pk-cover img')];return c.length&&c.every(i=>i.complete&&i.naturalWidth)?2:1})()")
+        bare+=r==1; shown=shown or r==2
+        if shown: break
+        sp.wait_for_timeout(100)
+    print('peekaboo: covers are there before any animal is shown', shown and not bare, bare); cx.close()
     # size match, every theme: fits the tray, wrong size refused, right size lands exactly on its slot, all placed wins
     start('size'); bad=[]
     for w,h in [(390,844),(375,667)]:

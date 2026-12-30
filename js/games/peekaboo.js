@@ -114,7 +114,9 @@
             `<button class="pk-cover" aria-label="草叢"><img src="${ART.esc(p.src)}" alt="" draggable="false"></button>` +
             (s.id ? `<button class="pk-body" data-id="${ART.esc(s.id)}" data-i="${i}" aria-label="${out ? ART.esc(item(s.id).label.zh) : '露出來的身體'}" style="left:${pct(b[0] - PAD)};top:${pct(b[1] - PAD)};width:${pct(b[2] - b[0] + PAD * 2)};height:${pct(b[3] - b[1] + PAD * 2)}"></button>` : '') + '</div>';
         }).join('');
-        field.classList.remove('wait');
+        // Shown only when every cover is painted; otherwise animals would stand there uncovered for a moment.
+        await Promise.all([...field.querySelectorAll('img')].map(im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {})));
+        if (st === game) field.classList.remove('wait');
       }
 
       // Runs out from behind on its own side, then comes to stand in front of the cover.
