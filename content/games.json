@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash", "feed"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
@@ -108,5 +108,9 @@
   },
   "wash": {
     "label": "洗澡擦擦樂", "items": ["pig", "elephant", "cow", "sheep", "rabbit", "panda", "polar-bear", "duck", "hippo", "zebra", "penguin", "arctic-fox"], "background": "img/wash/bath-portrait.jpg", "sky": "#b9f4f0", "mud": "img/wash/mud.jpg", "sponge": "img/wash/sponge.png", "cover": 0.55, "brush": 0.3, "doneAt": 0.9, "hintMs": 4000, "greatPauseMs": 1000
+  },
+  "feed": {
+    "label": "餵動物", "background": "img/explore/farm-portrait.jpg", "count": 3, "say": "{animal}吃{food}", "greatPauseMs": 1000,
+    "pairs": [["rabbit", "carrot"], ["panda", "bamboo"], ["squirrel", "acorn"], ["penguin", "fish"], ["seal", "fish"], ["dog", "bone"], ["cow", "hay"], ["horse", "hay"], ["sheep", "hay"], ["bear", "honey"], ["chicken", "corn"], ["monkey", "banana"], ["elephant", "apple"]]
   }
 }

@@ -130,5 +130,13 @@
   {"id": "arctic-wolf", "label": {"zh": "北極狼", "en": "Arctic wolf"}, "color": "yellow", "art": {"type": "image", "src": "img/animals/arctic-wolf.png"}},
   {"id": "snowy-owl", "label": {"zh": "雪鴞", "en": "snowy owl"}, "color": "yellow", "art": {"type": "image", "src": "img/animals/snowy-owl.png"}},
   {"id": "rockhopper-penguin", "label": {"zh": "跳岩企鵝", "en": "rockhopper penguin"}, "color": "blue", "art": {"type": "image", "src": "img/animals/rockhopper-penguin.png"}},
-  {"id": "narwhal", "label": {"zh": "獨角鯨", "en": "narwhal"}, "color": "blue", "art": {"type": "image", "src": "img/animals/narwhal.png"}}
+  {"id": "narwhal", "label": {"zh": "獨角鯨", "en": "narwhal"}, "color": "blue", "art": {"type": "image", "src": "img/animals/narwhal.png"}},
+  { "id": "carrot", "label": { "zh": "紅蘿蔔", "en": "carrot" }, "color": "orange", "art": { "type": "image", "src": "img/food/carrot.png" } },
+  { "id": "bamboo", "label": { "zh": "竹子", "en": "bamboo" }, "color": "green", "art": { "type": "image", "src": "img/food/bamboo.png" } },
+  { "id": "acorn", "label": { "zh": "橡果", "en": "acorn" }, "color": "orange", "art": { "type": "image", "src": "img/food/acorn.png" } },
+  { "id": "fish", "label": { "zh": "魚", "en": "fish" }, "color": "blue", "art": { "type": "image", "src": "img/food/fish.png" } },
+  { "id": "bone", "label": { "zh": "骨頭", "en": "bone" }, "color": "yellow", "art": { "type": "image", "src": "img/food/bone.png" } },
+  { "id": "hay", "label": { "zh": "乾草", "en": "hay" }, "color": "yellow", "art": { "type": "image", "src": "img/food/hay.png" } },
+  { "id": "honey", "label": { "zh": "蜂蜜", "en": "honey" }, "color": "orange", "art": { "type": "image", "src": "img/food/honey.png" } },
+  { "id": "corn", "label": { "zh": "玉米", "en": "corn" }, "color": "yellow", "art": { "type": "image", "src": "img/food/corn.png" } }
 ]

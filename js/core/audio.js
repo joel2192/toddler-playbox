@@ -170,6 +170,15 @@
     bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(1500 + Math.random() * 900, t); bp.frequency.linearRampToValueAtTime(2600, t + 0.14);
     env(g, t, 0.07, 0.03, 0.16); n.connect(bp).connect(g).connect(master); n.start(t, Math.random() * 0.5); n.stop(t + 0.18);
   }
+  // Three crunchy bites.
+  function munch() {
+    if (!running()) return;
+    [0.24, 0.44, 0.66].forEach((d, i) => {
+      const t = ac.currentTime + d, n = noise(), bp = ac.createBiquadFilter(), g = ac.createGain();
+      bp.type = 'bandpass'; bp.Q.value = 1.6; bp.frequency.setValueAtTime(1300 - i * 180, t); bp.frequency.exponentialRampToValueAtTime(420, t + 0.1);
+      env(g, t, 0.4, 0.006, 0.12); n.connect(bp).connect(g).connect(master); n.start(t, i * 0.2); n.stop(t + 0.14);
+    });
+  }
   function thunk(t, v, f0) {
     const o = ac.createOscillator(), og = ac.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.2);
@@ -189,5 +198,5 @@
     thunk(t + 0.36, 1, 150); thunk(t + 0.56, 0.4, 175); thunk(t + 0.68, 0.15, 190);
   }
 
-  K.audio = { load, unlock, running, play, say, stopVoice, setPcm, has, ctx, fx: { ding, no, drop, scrub } };
+  K.audio = { load, unlock, running, play, say, stopVoice, setPcm, has, ctx, fx: { ding, no, drop, scrub, munch } };
 })();

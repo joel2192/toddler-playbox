@@ -11,6 +11,7 @@
 - 數字按按看：按數字，播放家長錄的唸法
 - 聽聲音找東西：聽「牛在哪裡？」，從三張卡片點出牛（題庫在 games.json 的 listen.sets，同一組不要放名字或樣子容易搞混的東西）
 - 洗澡擦擦樂：用海綿把動物身上的泥巴擦掉，沒有對錯（泥巴多少、擦到多乾淨算完成，在 games.json 的 wash；動物挑淺色的，咖啡色會跟泥巴混在一起）
+- 餵動物：把食物拖給想吃它的動物，頭上的泡泡會提示（誰吃什麼在 games.json 的 feed.pairs）
 
 ## 架構
 
@@ -38,7 +39,7 @@ js/core/
   audio.js            所有聲音
   touch.js            多指拖曳、防誤觸
   ui.js               結束畫面、紙片、火花、圖示
-js/games/             puzzle.js、dropbox.js、colors.js、stack.js、jigsaw.js、numbers.js、animals.js、listen.js、wash.js
+js/games/             puzzle.js、dropbox.js、colors.js、stack.js、jigsaw.js、numbers.js、animals.js、listen.js、wash.js、feed.js
 js/app.js             首頁、切換遊戲、記住進度
 tests/run.py          自動測試（含圖片拼片）
 ```

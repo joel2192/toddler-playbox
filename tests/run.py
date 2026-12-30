@@ -66,6 +66,12 @@ wcfg=games['wash']
 problems += [f'wash: unknown item {i}' for i in wcfg['items'] if i not in items]
 problems += [f'wash: missing picture {wcfg[k]}' for k in ('background','mud','sponge') if not os.path.isfile(os.path.join(ROOT,wcfg[k]))]
 
+fcfg=games['feed']
+problems += [f'feed: unknown item {i}' for q in fcfg['pairs'] for i in q if i not in items]
+if len({q[1] for q in fcfg['pairs']}) < fcfg['count']: problems.append('feed: not enough different foods')
+if len({q[0] for q in fcfg['pairs']}) != len(fcfg['pairs']): problems.append('feed: an animal is listed twice')
+if not os.path.isfile(os.path.join(ROOT,fcfg['background'])): problems.append('feed: missing background')
+
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
@@ -376,6 +382,18 @@ try:
     late=[x for x in pg.evaluate('window.__log') if '在哪裡' in x]
     print('listen waits for the start button after reopening', not early and bool(late), early, late)
     pg.evaluate("sessionStorage.removeItem('keepLast');localStorage.removeItem('kid.last')")
+    # feed: a food goes only to the animal that wants it; all fed wins; the next round brings other animals
+    start('feed')
+    foods=pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.dataset.food)'); first=pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.getAttribute("aria-label").split("想吃")[0])')
+    pc=pg.locator('.tray .piece').first; f=pc.get_attribute('data-id')
+    drag(pg,pc,pg.locator(f'.fd-spot:not([data-food="{f}"])').first); pg.wait_for_timeout(500)
+    print('feed: wrong animal refuses', len(set(foods))==fcfg['count'] and pg.locator('.tray .piece').count()==fcfg['count'] and pg.locator('.fd-spot.fed').count()==0)
+    pg.evaluate("window.__log=[]"); drag(pg,pc,pg.locator(f'.fd-spot[data-food="{f}"]')); pg.wait_for_timeout(1300)
+    print('feed: right animal eats and it is said', pg.locator('.fd-spot.fed').count()==1 and any(x.startswith('say:') and '吃'+zh[f] in x for x in pg.evaluate('window.__log')))
+    finish_all('.tray .piece:not([data-busy])', lambda pc: f'.fd-spot[data-food="{pc.get_attribute("data-id")}"]', 1100)
+    print('feed: all fed wins', pg.locator('#win.on').count()==1); great_after('feed', 5000)
+    pg.click('#replay'); pg.wait_for_timeout(300)
+    print('feed: next round has other animals', not set(first)&set(pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.getAttribute("aria-label").split("想吃")[0])')))
     # wash: rubbing beside the animal or only a part of it is not enough; all of it is; then another animal
     start('wash'); pg.wait_for_selector('.ws-mud')
     def mud(): return pg.evaluate("(()=>{const c=document.querySelector('.ws-mud'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>110)n++;return n})()")
