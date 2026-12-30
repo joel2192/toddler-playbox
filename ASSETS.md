@@ -39,7 +39,7 @@
 | `savanna-grass.png` | 非洲草原高草叢 |
 | `polar-snow.png` | 極地雪堆 |
 | `dino-fern.png` | 史前大蕨類叢 |
-目前為遊戲素材，尚未接入程式。
+已接入（`games.json` 的 `peekaboo`）。
 
 ## 2. 水果拼板
 

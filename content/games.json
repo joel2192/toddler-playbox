@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash", "feed"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash", "feed", "peekaboo"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
@@ -112,5 +112,16 @@
   "feed": {
     "label": "餵動物", "background": "img/explore/farm-portrait.jpg", "count": 3, "say": "{animal}吃{food}", "greatPauseMs": 1000,
     "pairs": [["rabbit", "carrot"], ["panda", "bamboo"], ["squirrel", "acorn"], ["penguin", "fish"], ["seal", "fish"], ["dog", "bone"], ["cow", "hay"], ["horse", "hay"], ["sheep", "hay"], ["bear", "honey"], ["chicken", "corn"], ["monkey", "banana"], ["elephant", "apple"]]
+  },
+  "peekaboo": {
+    "label": "躲貓貓", "count": 4, "viewMs": 700, "greatPauseMs": 1000,
+    "sets": {
+      "animal": {"cover": "img/peekaboo/farm-haystack.png", "base": 0.857},
+      "forest": {"cover": "img/peekaboo/forest-bush.png", "base": 0.83},
+      "ocean": {"cover": "img/peekaboo/ocean-coral.png", "base": 0.863},
+      "savanna": {"cover": "img/peekaboo/savanna-grass.png", "base": 0.807},
+      "polar": {"cover": "img/peekaboo/polar-snow.png", "base": 0.754},
+      "dino": {"cover": "img/peekaboo/dino-fern.png", "base": 0.795}
+    }
   }
 }

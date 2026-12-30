@@ -72,6 +72,10 @@ if len({q[1] for q in fcfg['pairs']}) < fcfg['count']: problems.append('feed: no
 if len({q[0] for q in fcfg['pairs']}) != len(fcfg['pairs']): problems.append('feed: an animal is listed twice')
 if not os.path.isfile(os.path.join(ROOT,fcfg['background'])): problems.append('feed: missing background')
 
+kcfg=games['peekaboo']
+problems += [f'peekaboo {k}: no puzzle board or exploration map of that name' for k in kcfg['sets'] if k not in games['puzzle']['sets'] or k not in games['animals']['sets']]
+problems += [f'peekaboo {k}: missing cover' for k,v in kcfg['sets'].items() if not os.path.isfile(os.path.join(ROOT,v['cover']))]
+
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
@@ -394,6 +398,24 @@ try:
     print('feed: all fed wins', pg.locator('#win.on').count()==1); great_after('feed', 5000)
     pg.click('#replay'); pg.wait_for_timeout(300)
     print('feed: next round has other animals', not set(first)&set(pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.getAttribute("aria-label").split("想吃")[0])')))
+    # peekaboo: in every habitat the hidden animals are really covered; tapping brings them out; all out wins
+    start('peekaboo')
+    hid=pg.evaluate("""async()=>{const c=Kid.content.games.peekaboo,all=c.sets,v=document.getElementById('view'),bad=[];
+      const css=document.createElement('style');css.textContent='.pk-animal{animation:none!important}';document.head.append(css);
+      for(const k in all){c.sets={[k]:all[k]};const g=Kid.games.peekaboo.mount(v,{});await new Promise(r=>setTimeout(r,60));
+        for(const s of document.querySelectorAll('.pk-spot')){const a=s.querySelector('.pk-animal').getBoundingClientRect(),b=s.querySelector('.pk-cover').getBoundingClientRect();
+          if(a.top+a.height*.14<b.top+b.height*(all[k].base-.5)||a.left<b.left||a.right>b.right)bad.push(k+':'+s.dataset.id)}
+        g.unmount()}
+      c.sets=all;css.remove();return bad}""")
+    print('peekaboo: hidden animals stay behind their cover', not hid, hid)
+    start('peekaboo'); n_pk=pg.locator('.pk-spot').count(); one=pg.locator('.pk-spot').first; pid=one.get_attribute('data-id')
+    pg.evaluate("window.__log=[]"); one.click(); pg.wait_for_timeout(500); up1=pg.locator('.pk-spot.up').count()==1 and 'say:'+zh[pid] in pg.evaluate('window.__log')
+    pg.evaluate("window.__log=[]"); one.click(); pg.wait_for_timeout(700); again=pg.locator('.pk-spot.up').count()==1 and 'say:'+zh[pid] in pg.evaluate('window.__log')
+    print('peekaboo: jumps out, says its name, and again on another tap', n_pk==kcfg['count'] and up1 and again)
+    for i in range(1,n_pk): pg.locator('.pk-spot').nth(i).click(); pg.wait_for_timeout(120)
+    pg.wait_for_function("document.querySelector('#win.on')", timeout=12000)
+    great_after('peekaboo', 3000); pg.click('#replay'); pg.wait_for_timeout(300)
+    print('peekaboo: a new game hides animals again', pg.locator('.pk-spot').count()==n_pk and pg.locator('.pk-spot.up').count()==0)
     # wash: rubbing beside the animal or only a part of it is not enough; all of it is; then another animal
     start('wash'); pg.wait_for_selector('.ws-mud')
     def mud(): return pg.evaluate("(()=>{const c=document.querySelector('.ws-mud'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>110)n++;return n})()")
