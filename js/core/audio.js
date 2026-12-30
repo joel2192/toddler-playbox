@@ -162,6 +162,14 @@
     o.type = 'triangle'; o.frequency.setValueAtTime(200, t); o.frequency.linearRampToValueAtTime(150, t + 0.25);
     env(g, t, 0.16, 0.01, 0.28); o.connect(g).connect(master); o.start(t); o.stop(t + 0.3);
   }
+  // A soft swish while rubbing; asks as often as it likes, plays a few times a second.
+  let lastScrub = 0;
+  function scrub() {
+    if (!running() || ac.currentTime - lastScrub < 0.14) return;
+    const t = lastScrub = ac.currentTime, n = noise(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(1500 + Math.random() * 900, t); bp.frequency.linearRampToValueAtTime(2600, t + 0.14);
+    env(g, t, 0.07, 0.03, 0.16); n.connect(bp).connect(g).connect(master); n.start(t, Math.random() * 0.5); n.stop(t + 0.18);
+  }
   function thunk(t, v, f0) {
     const o = ac.createOscillator(), og = ac.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.2);
@@ -181,5 +189,5 @@
     thunk(t + 0.36, 1, 150); thunk(t + 0.56, 0.4, 175); thunk(t + 0.68, 0.15, 190);
   }
 
-  K.audio = { load, unlock, running, play, say, stopVoice, setPcm, has, ctx, fx: { ding, no, drop } };
+  K.audio = { load, unlock, running, play, say, stopVoice, setPcm, has, ctx, fx: { ding, no, drop, scrub } };
 })();

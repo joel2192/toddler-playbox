@@ -62,6 +62,10 @@ problems += [f'listen {k}: needs {max(lcfg["rounds"],lcfg["count"])} different i
 problems += [f'listen: no puzzle board {k} for the background' for k in lcfg['sets'] if k not in games['puzzle']['sets']]
 if '{name}' not in lcfg['ask']: problems.append('listen: "ask" has no {name}')
 
+wcfg=games['wash']
+problems += [f'wash: unknown item {i}' for i in wcfg['items'] if i not in items]
+problems += [f'wash: missing picture {wcfg[k]}' for k in ('background','mud','sponge') if not os.path.isfile(os.path.join(ROOT,wcfg[k]))]
+
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
@@ -372,6 +376,22 @@ try:
     late=[x for x in pg.evaluate('window.__log') if '在哪裡' in x]
     print('listen waits for the start button after reopening', not early and bool(late), early, late)
     pg.evaluate("sessionStorage.removeItem('keepLast');localStorage.removeItem('kid.last')")
+    # wash: rubbing beside the animal or only a part of it is not enough; all of it is; then another animal
+    start('wash'); pg.wait_for_selector('.ws-mud')
+    def mud(): return pg.evaluate("(()=>{const c=document.querySelector('.ws-mud'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>110)n++;return n})()")
+    def rub(rows):
+        r=pg.locator('.ws-animal').bounding_box(); x0,x1=r['x']+4,r['x']+r['width']-4
+        pg.mouse.move(x0,r['y']+rows[0]*r['height']); pg.mouse.down()
+        for v in rows: pg.mouse.move(x0,r['y']+v*r['height'],steps=5); pg.mouse.move(x1,r['y']+v*r['height'],steps=14)
+        pg.mouse.up(); pg.wait_for_timeout(100)
+    m0=mud(); who=pg.locator('.ws-animal').get_attribute('aria-label')
+    pg.mouse.move(195,60); pg.mouse.down(); pg.mouse.move(60,70,steps=5); pg.mouse.up(); beside=mud()==m0
+    rub([.45]); m1=mud(); part=0<m1<m0*.95 and pg.locator('.ws-animal.clean').count()==0
+    print('wash: only the rubbed part gets clean', m0>20000 and beside and part, m0, beside, m1)
+    rub([.1,.28,.45,.62,.8,.95]); print('wash: clean when all is rubbed', pg.locator('.ws-animal.clean').count()==1)
+    great_after('wash', 5000)
+    pg.click('.done-again'); pg.wait_for_selector('.ws-animal:not(.clean) .ws-mud'); print('wash: then another muddy animal', mud()>20000 and pg.locator('.ws-animal').get_attribute('aria-label')!=who)
+    hold(pg,'#home'); print('wash: leaves no full-screen styles behind', pg.evaluate("!document.body.classList.contains('at-exploring')&&!document.getElementById('view').classList.contains('at-map-view')"))
     # 3. rotating boards: six of the list each round, and not always the same six
     rot=[k for k,st in games['puzzle']['sets'].items() if st.get('rotate')]
     for k in rot[:2]:

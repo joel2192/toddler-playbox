@@ -50,6 +50,27 @@
     };
   }
 
+  // rub(root, fn): rubbing with any number of fingers (e.g. a sponge). fn(x, y, px, py) gets the point
+  // now and that finger's point before (the same on touch-down). Buttons inside root still work.
+  // Returns a function that removes the listeners.
+  function rub(root, fn) {
+    const last = new Map();
+    const down = e => { if (e.target.closest('button')) return; last.set(e.pointerId, [e.clientX, e.clientY]); fn(e.clientX, e.clientY, e.clientX, e.clientY); };
+    const move = e => { const p = last.get(e.pointerId); if (!p) return; last.set(e.pointerId, [e.clientX, e.clientY]); fn(e.clientX, e.clientY, p[0], p[1]); };
+    const up = e => last.delete(e.pointerId);
+    root.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      root.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      last.clear();
+    };
+  }
+
   // Which of nodes contains the point (x, y)?
   // hit(nodes, x, y, above): the node under (x, y). above (0–1) also counts the space right above
   // each node, as a part of its height — e.g. letting go over a bucket's opening.
@@ -84,5 +105,5 @@
     } catch (e) {}
   }
 
-  K.drag = drag; K.hit = hit; K.guard = guard;
+  K.drag = drag; K.rub = rub; K.hit = hit; K.guard = guard;
 })();
