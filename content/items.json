@@ -138,5 +138,8 @@
   { "id": "bone", "label": { "zh": "骨頭", "en": "bone" }, "color": "yellow", "art": { "type": "image", "src": "img/food/bone.png" } },
   { "id": "hay", "label": { "zh": "乾草", "en": "hay" }, "color": "yellow", "art": { "type": "image", "src": "img/food/hay.png" } },
   { "id": "honey", "label": { "zh": "蜂蜜", "en": "honey" }, "color": "orange", "art": { "type": "image", "src": "img/food/honey.png" } },
-  { "id": "corn", "label": { "zh": "玉米", "en": "corn" }, "color": "yellow", "art": { "type": "image", "src": "img/food/corn.png" } }
+  { "id": "corn", "label": { "zh": "玉米", "en": "corn" }, "color": "yellow", "art": { "type": "image", "src": "img/food/corn.png" } },
+  { "id": "bowl", "label": { "zh": "碗", "en": "bowl" }, "color": "green", "art": { "type": "image", "src": "img/size/bowl-full.png" } },
+  { "id": "chair", "label": { "zh": "椅子", "en": "chair" }, "color": "orange", "art": { "type": "image", "src": "img/size/chair.png" } },
+  { "id": "bed", "label": { "zh": "床", "en": "bed" }, "color": "pink", "art": { "type": "image", "src": "img/size/bed.png" } }
 ]

@@ -76,6 +76,11 @@ kcfg=games['peekaboo']
 problems += [f'peekaboo {k}: no puzzle board or exploration map of that name' for k in kcfg['sets'] if k not in games['puzzle']['sets'] or k not in games['animals']['sets']]
 problems += [f'peekaboo {k}: missing cover' for k,v in kcfg['sets'].items() if not os.path.isfile(os.path.join(ROOT,v['cover']))]
 
+zcfg=games['size']
+problems += [f'size: unknown item {i}' for i in zcfg['animals']+[t['item'] for t in zcfg['themes'].values()] if i not in items]
+problems += [f'size {k}: missing picture {t[f]}' for k,t in zcfg['themes'].items() for f in ('background','after') if f in t and not os.path.isfile(os.path.join(ROOT,t[f]))]
+if len(zcfg['names'])!=len(zcfg['sizes']) or any(b>a*.75 for a,b in zip(zcfg['sizes'],zcfg['sizes'][1:])): problems.append('size: sizes need a name each and must be clearly different')
+
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
@@ -416,6 +421,25 @@ try:
     pg.wait_for_function("document.querySelector('#win.on')", timeout=12000)
     great_after('peekaboo', 3000); pg.click('#replay'); pg.wait_for_timeout(300)
     print('peekaboo: a new game hides animals again', pg.locator('.pk-spot').count()==n_pk and pg.locator('.pk-spot.up').count()==0)
+    # size match, every theme: fits the tray, wrong size refused, right size lands exactly on its slot, all placed wins
+    start('size'); bad=[]
+    for w,h in [(390,844),(375,667)]:
+        pg.set_viewport_size({'width':w,'height':h})
+        bad+=pg.evaluate("""()=>{const c=Kid.content.games.size,all=c.themes,v=document.getElementById('view'),out=[];
+          for(const k in all){c.themes={[k]:all[k]};for(let i=0;i<4;i++){v.innerHTML='';const g=Kid.games.size.mount(v,{});const t=document.querySelector('.sz-tray').getBoundingClientRect();
+            const ps=[...document.querySelectorAll('.sz-tray .piece')].map(p=>p.getBoundingClientRect());
+            if(ps.some(r=>r.left<t.left-1||r.right>t.right+1)||document.documentElement.scrollHeight>innerHeight||document.documentElement.scrollWidth>innerWidth)out.push([innerWidth,k]);g.unmount()}}
+          c.themes=all;return out}""")
+    pg.set_viewport_size({'width':390,'height':844}); print('size: every theme fits a phone', not bad, bad)
+    start('size'); pc=pg.locator('.tray .piece').first; f=pc.get_attribute('data-id'); n_sz=len(zcfg['sizes'])
+    drag(pg,pc,pg.locator(f'.sz-spot:not([data-n="{f}"])').first); pg.wait_for_timeout(500)
+    print('size: wrong size refused', pg.locator('.tray .piece').count()==n_sz and pg.locator('.sz-thing').count()==0)
+    sb=pg.locator(f'.sz-spot[data-n="{f}"] .sz-slot').bounding_box(); pb=pc.bounding_box(); same=abs(sb['width']-pb['width'])<2
+    pg.evaluate("window.__log=[]"); drag(pg,pc,pg.locator(f'.sz-spot[data-n="{f}"]')); pg.wait_for_timeout(400)
+    print('size: right size lands and is said', same and pg.locator('.sz-thing').count()==1 and any(x.startswith('say:'+zcfg['names'][int(f)]) for x in pg.evaluate('window.__log')), same)
+    finish_all('.tray .piece:not([data-busy])', lambda pc: f'.sz-spot[data-n="{pc.get_attribute("data-id")}"]', 500)
+    pg.wait_for_function("document.querySelector('#win.on')", timeout=9000); great_after('size', 3000)
+    pg.click('#replay'); pg.wait_for_timeout(300); print('size: a new game starts', pg.locator('.tray .piece').count()==n_sz and pg.locator('.sz-thing').count()==0)
     # wash: rubbing beside the animal or only a part of it is not enough; all of it is; then another animal
     start('wash'); pg.wait_for_selector('.ws-mud')
     def mud(): return pg.evaluate("(()=>{const c=document.querySelector('.ws-mud'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>110)n++;return n})()")

@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash", "feed", "peekaboo"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash", "feed", "peekaboo", "size"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
@@ -122,6 +122,14 @@
       "savanna": {"cover": "img/peekaboo/savanna-grass.png", "base": 0.807},
       "polar": {"cover": "img/peekaboo/polar-snow.png", "base": 0.754},
       "dino": {"cover": "img/peekaboo/dino-fern.png", "base": 0.795}
+    }
+  },
+  "size": {
+    "label": "大小配對", "sizes": [1, 0.64, 0.38], "names": ["大", "中", "小"], "greatPauseMs": 1000, "animals": ["bear", "panda", "rabbit", "cat", "dog", "pig", "elephant", "lion", "penguin"],
+    "themes": {
+      "bowl": {"item": "bowl", "after": "img/size/bowl-empty.png", "background": "img/size/table-portrait.jpg", "floor": 0.55},
+      "chair": {"item": "chair", "background": "img/size/room-portrait.jpg", "floor": 0.6},
+      "bed": {"item": "bed", "background": "img/size/room-portrait.jpg", "floor": 0.6}
     }
   }
 }
