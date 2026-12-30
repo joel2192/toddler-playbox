@@ -56,6 +56,12 @@ for k in acfg['setOrder']:
                 if rect[0]<r[2] and r[0]<rect[2] and rect[1]<r[3] and r[1]<rect[3]: problems.append(f'animals {k}: {i} overlaps {other}')
             rects.append((i,rect))
 
+lcfg=games['listen']
+problems += [f'listen {k}: unknown item {i}' for k,v in lcfg['sets'].items() for i in v if i not in items]
+problems += [f'listen {k}: needs {max(lcfg["rounds"],lcfg["count"])} different items' for k,v in lcfg['sets'].items() if len(set(v)) < max(lcfg['rounds'],lcfg['count']) or len(set(v))!=len(v)]
+problems += [f'listen: no puzzle board {k} for the background' for k in lcfg['sets'] if k not in games['puzzle']['sets']]
+if '{name}' not in lcfg['ask']: problems.append('listen: "ask" has no {name}')
+
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
@@ -335,6 +341,37 @@ try:
     start('jigsaw')
     finish_all('.jg-tray .piece', lambda pc: f'.jg-slot[data-id="{pc.get_attribute("data-id")}"]', 300)
     great_after('jigsaw', 4000)
+    # listen and find: asks for one of the cards, a wrong tap names that picture and asks again, then all rounds win
+    zh={i['id']:i['label']['zh'] for i in J('items.json')}
+    start('listen')
+    target=lambda: pg.evaluate("(()=>{const l=window.__log.filter(x=>x.startsWith('say:')&&x.endsWith('在哪裡？'));return l.length?l[l.length-1].slice(4):''})()")
+    pg.evaluate("window.__log=[]"); pg.click('.lf-say'); pg.wait_for_timeout(300)
+    def tid():
+        q=target(); return next((c for c in pg.eval_on_selector_all('.lf-card','cs=>cs.map(c=>c.dataset.id)') if lcfg['ask'].replace('{name}',zh[c])==q), None)
+    t=tid(); print('listen asks for one of the cards', bool(t) and pg.locator('.lf-card').count()==lcfg['count'], target())
+    other=pg.locator(f'.lf-card:not([data-id="{t}"])').first; oid=other.get_attribute('data-id')
+    pg.evaluate("window.__log=[]"); other.click(); pg.wait_for_timeout(300)
+    named='say:'+zh[oid] in pg.evaluate('window.__log')
+    pg.wait_for_timeout(2500); again=tid()==t and pg.locator('.lf-dots .on').count()==0
+    for _ in range(lcfg['hintAfter']-1): other.click(); pg.wait_for_timeout(200)
+    hint=pg.locator('.lf-card.hint').get_attribute('data-id') if pg.locator('.lf-card.hint').count() else None
+    print('listen wrong tap: names it, asks again, then hints', named and again and hint==t, named, again, hint==t)
+    seen=[]
+    for n in range(lcfg['rounds']):
+        pg.evaluate("window.__log=[]"); pg.click('.lf-say'); pg.wait_for_timeout(300)
+        t=tid(); seen.append(t); pg.evaluate("t=>{const c=document.querySelector(`.lf-card[data-id=\"${t}\"]`);c.click();c.click()}",t)   # a double tap must not skip a round
+        try: pg.wait_for_function(f"document.querySelector('#win.on')||document.querySelectorAll('.lf-dots .on').length==={n+1}&&!document.querySelector('.lf-card.yes')", timeout=12000)
+        except Exception: break
+    print('listen: every round asks something else, then wins', len(set(seen))==lcfg['rounds'] and pg.locator('#win.on').count()==1, seen)
+    great_after('listen', 3000)
+    pg.click('#replay'); pg.wait_for_timeout(400)
+    print('listen replay starts a new game', pg.locator('.lf-card').count()==lcfg['count'] and pg.locator('.lf-dots .on').count()==0)
+    # reopened straight into the game: it must wait for the start button before talking
+    pg.evaluate("sessionStorage.setItem('keepLast','1')"); pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(1200)
+    early=[x for x in pg.evaluate('window.__log') if '在哪裡' in x]; pg.click('#gob'); pg.wait_for_timeout(900)
+    late=[x for x in pg.evaluate('window.__log') if '在哪裡' in x]
+    print('listen waits for the start button after reopening', not early and bool(late), early, late)
+    pg.evaluate("sessionStorage.removeItem('keepLast');localStorage.removeItem('kid.last')")
     # 3. rotating boards: six of the list each round, and not always the same six
     rot=[k for k,st in games['puzzle']['sets'].items() if st.get('rotate')]
     for k in rot[:2]:

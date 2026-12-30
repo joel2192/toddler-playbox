@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
@@ -93,5 +93,17 @@
   "numbers": {
     "label": "數字按按看",
     "items": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9"]
+  },
+  "listen": {
+    "label": "聽聲音找東西", "ask": "{name}在哪裡？", "count": 3, "rounds": 5, "repeatMs": 6000, "repeats": 3, "hintAfter": 2, "nextMs": 500, "greatPauseMs": 1000, "tile": ["cow", "dog"],
+    "sets": {
+      "animal": ["cow", "pig", "dog", "cat", "duck", "sheep", "chicken", "horse"],
+      "forest": ["bear", "fox", "squirrel", "rabbit", "owl", "monkey", "tiger", "panda"],
+      "ocean": ["whale", "octopus", "sea-turtle", "crab", "starfish", "jellyfish", "seahorse", "shark"],
+      "savanna": ["elephant", "lion", "giraffe", "zebra", "hippo", "ostrich"],
+      "polar": ["polar-bear", "penguin", "seal", "reindeer", "arctic-fox", "walrus"],
+      "fruit": ["apple", "banana", "grapes", "orange", "strawberry", "watermelon", "pineapple", "pear"],
+      "vehicle": ["bus", "train", "plane", "boat", "fire-truck", "excavator", "scooter"]
+    }
   }
 }

@@ -256,3 +256,24 @@ body.at-exploring .bar button{pointer-events:auto}
 .pa-recbig.on{animation:parec 1s ease-in-out infinite}
 @keyframes parec{50%{box-shadow:0 5px 0 #c4483d,0 0 0 12px #ff6f6133}}
 #parec{z-index:110}#pagate{z-index:110}
+
+/* ---- listen and find (listen.js): a speaker that asks, and a few cards to tap ---- */
+.lf{display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3vh,28px);max-width:640px;margin:0 auto}
+.lf-say{width:104px;height:104px;border:0;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 7px 0 var(--acc-edge)}
+.lf-say:active{transform:translateY(4px);box-shadow:0 3px 0 var(--acc-edge)}
+.lf-say.on{animation:lfsay .5s ease-in-out infinite alternate}
+@keyframes lfsay{to{scale:1.1}}
+.lf-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:22px clamp(12px,3vw,22px);width:100%}
+.lf-card{position:relative;width:min(46%,200px);aspect-ratio:1;border:0;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--lift);padding:5%;display:grid;place-items:center;transition:opacity .25s,scale .25s;animation:lfin .35s ease-out backwards;animation-delay:calc(var(--i)*90ms)}
+@media(min-width:600px){.lf-card{width:30%}}
+.lf-card:active{transform:translateY(5px);box-shadow:var(--press)}
+.lf-art,.lf-art svg,.lf-art img{display:block;width:100%;height:100%}
+.lf-card.shake{animation:shake .35s}
+.lf-card.off{opacity:.25;scale:.9}
+.lf-card.yes{scale:1.06;z-index:2}
+.lf-card.yes .lf-art,.lf-card.hint .lf-art{animation:hop .8s ease}
+.lf-card.hint .lf-art{animation-iteration-count:infinite;animation-duration:1.4s}
+@keyframes lfin{from{opacity:0;transform:translateY(16px) scale(.85)}}
+.lf-dots{display:flex;gap:12px;padding:10px 16px;border-radius:99px;background:var(--tray)}
+.lf-dots i{width:16px;height:16px;border-radius:50%;background:var(--recess);transition:background .3s}
+.lf-dots i.on{background:var(--acc)}
