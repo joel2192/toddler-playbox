@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "wash"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
@@ -93,5 +93,8 @@
   "numbers": {
     "label": "數字按按看",
     "items": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9"]
+  },
+  "wash": {
+    "label": "洗澡擦擦樂", "items": ["pig", "dog", "elephant", "cow", "horse", "hippo", "bear", "sheep", "cat", "rabbit", "panda", "lion"], "background": "img/wash/bath-portrait.jpg", "sky": "#b9f4f0", "mud": "img/wash/mud.jpg", "sponge": "img/wash/sponge.png", "cover": 0.55, "brush": 0.3, "doneAt": 0.9, "hintMs": 4000, "greatPauseMs": 1000
   }
 }

@@ -9,6 +9,7 @@
 - 動物按按看：按動物，牠會跳一下並唸出名字
 - 拼拼圖：一張圖切成幾塊（games.json 的 jigsaw.pieces），外圍照物體輪廓，塊與塊之間有卡榫（切線在 img/jigsaw/layouts.json）
 - 數字按按看：按數字，播放家長錄的唸法
+- 洗澡擦擦樂：用海綿把動物身上的泥巴擦掉，沒有對錯（泥巴多少、擦到多乾淨算完成，在 games.json 的 wash）
 
 ## 架構
 
@@ -36,7 +37,7 @@ js/core/
   audio.js            所有聲音
   touch.js            多指拖曳、防誤觸
   ui.js               結束畫面、紙片、火花、圖示
-js/games/             puzzle.js、dropbox.js、colors.js、stack.js、jigsaw.js、numbers.js、animals.js
+js/games/             puzzle.js、dropbox.js、colors.js、stack.js、jigsaw.js、numbers.js、animals.js、wash.js
 js/app.js             首頁、切換遊戲、記住進度
 tests/run.py          自動測試（含圖片拼片）
 ```
