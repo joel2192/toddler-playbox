@@ -1,5 +1,6 @@
 /* feed.js — 餵動物: drag each food to the animal that is thinking of it.
    Every animal has a thought bubble with the food it wants, so matching needs no knowledge.
+   Tapping an animal says its name and then its call; it always calls after eating, too.
    Which animal likes what, and how many come at once, is in content/games.json ("feed").
    Foods in one round are always different, so there is only one right answer. */
 (function () {
@@ -16,8 +17,9 @@
 
     voices() {
       const cfg = config();
-      return K.assets.items([...new Set(cfg.pairs.map(p => p[1]))]).map(s =>
-        ({ key: 'item:' + s.id, label: s.label.zh, icon: ART.piece(s), sound: s.sound, tts: [[s.label.zh, 'zh-TW']] }));
+      const name = s => ({ key: 'item:' + s.id, label: s.label.zh, icon: ART.piece(s), sound: s.sound, tts: [[s.label.zh, 'zh-TW']] });
+      const animals = K.assets.items(cfg.pairs.map(p => p[0])), foods = K.assets.items([...new Set(cfg.pairs.map(p => p[1]))]);
+      return [...animals.flatMap(s => [name(s), { key: 'call:' + s.id, label: s.label.zh + '的叫聲', icon: ART.piece(s), sound: s.call, tts: V.cry(s) }]), ...foods.map(name)];
     },
 
     mount(view, api) {
@@ -25,6 +27,7 @@
       U.backdrop(cfg.background);
       view.innerHTML = '<div class="fd-row"></div><div class="tray fd-tray"></div>';
       const row = view.querySelector('.fd-row'), tray = view.querySelector('.tray');
+      let talk = Promise.resolve(), talking = 0;      // feeding speech waits its turn, so no animal's call is cut off
       let st = null;      // { pairs: [[animal, food]], tray: [food], done: [food] }
 
       function newGame() {
@@ -38,18 +41,35 @@
       function render() {
         row.innerHTML = st.pairs.map(([a, f], i) => {
           const fed = st.done.includes(f);
-          return `<div class="fd-spot${fed ? ' fed' : ''}" data-food="${ART.esc(f)}" role="img" aria-label="${ART.esc(item(a).label.zh)}想吃${ART.esc(item(f).label.zh)}" style="--i:${i}">` +
-            `<div class="fd-animal">${ART.piece(item(a))}</div><div class="fd-wish">${fed ? HEART : ART.piece(item(f))}</div></div>`;
+          return `<div class="fd-spot${fed ? ' fed' : ''}" data-food="${ART.esc(f)}" role="group" aria-label="${ART.esc(item(a).label.zh)}想吃${ART.esc(item(f).label.zh)}" style="--i:${i}">` +
+            `<button class="fd-animal" data-id="${ART.esc(a)}" aria-label="${ART.esc(item(a).label.zh)}">${ART.piece(item(a))}</button><div class="fd-wish">${fed ? HEART : ART.piece(item(f))}</div></div>`;
         }).join('');
         tray.innerHTML = st.tray.map(f => `<div class="slot">${st.done.includes(f) ? '' :
           `<div class="piece" data-id="${ART.esc(f)}" role="img" aria-label="${ART.esc(item(f).label.zh)}">${ART.piece(item(f))}</div>`}</div>`).join('');
       }
 
       // "兔子吃紅蘿蔔", then the animal's call. A parent's recording is just the food's name.
-      async function say(game, animal, food) {
-        await V.speak('item:' + food.id, food.sound, [[cfg.say.replace('{animal}', animal.label.zh).replace('{food}', food.label.zh), 'zh-TW']]);
-        if (st === game && st.last === food.id && animal.call && K.content.sounds[animal.call]) await A.play(animal.call);
+      function say(game, animal, food) {
+        talking++;
+        return (talk = talk.then(async () => {
+          if (st === game) await V.speak('item:' + food.id, food.sound, [[cfg.say.replace('{animal}', animal.label.zh).replace('{food}', food.label.zh), 'zh-TW']]);
+          if (st === game) await V.call(animal);
+          talking--;
+        }));
       }
+
+      // Tap an animal: what it is called, and what it sounds like. Not while someone is eating.
+      let hello = 0;
+      row.addEventListener('click', async e => {
+        const b = e.target.closest('.fd-spot') && e.target.closest('.fd-spot').querySelector('.fd-animal');
+        if (!b) return;
+        const s = item(b.dataset.id);
+        b.classList.remove('hi'); void b.offsetWidth; b.classList.add('hi');
+        if (talking) return;
+        const me = ++hello;
+        await V.item(s);
+        if (me === hello && !talking && st) V.call(s);
+      });
 
       function crumbs(spot, hex) {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -82,7 +102,7 @@
           spot.classList.remove('nope'); spot.classList.add('fed', 'chew');
           spot.querySelector('.fd-wish').innerHTML = HEART;
           A.fx.munch(); crumbs(spot, food.color.hex);
-          st.done.push(food.id); st.last = food.id;
+          st.done.push(food.id);
           const said = say(game, item(st.pairs.find(q => q[1] === food.id)[0]), food);
           p.animate([
             { transform: `translate(${info.dx}px,${info.dy}px) scale(1.06)` },

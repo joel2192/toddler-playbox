@@ -68,6 +68,8 @@ problems += [f'wash: missing picture {wcfg[k]}' for k in ('background','mud','sp
 
 fcfg=games['feed']
 problems += [f'feed: unknown item {i}' for q in fcfg['pairs'] for i in q if i not in items]
+by_id={i['id']:i for i in J('items.json')}
+problems += [f'feed: {q[0]} has no call (call or cry in items.json)' for q in fcfg['pairs'] if not by_id[q[0]].get('call') and not by_id[q[0]].get('cry')]
 if len({q[1] for q in fcfg['pairs']}) < fcfg['count']: problems.append('feed: not enough different foods')
 if len({q[0] for q in fcfg['pairs']}) != len(fcfg['pairs']): problems.append('feed: an animal is listed twice')
 if not os.path.isfile(os.path.join(ROOT,fcfg['background'])): problems.append('feed: missing background')
@@ -394,13 +396,18 @@ try:
     # feed: a food goes only to the animal that wants it; all fed wins; the next round brings other animals
     start('feed')
     foods=pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.dataset.food)'); first=pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.getAttribute("aria-label").split("想吃")[0])')
+    # which sound tells that an animal called: its word, or a recording of that length
+    def called(a, log): return ('say:'+by_id[a]['cry']) in log if by_id[a].get('cry') else any(x.startswith('play:'+by_id[a]['call']) for x in log)
+    who=pg.locator('.fd-animal').nth(1).get_attribute('data-id'); pg.evaluate("window.__log=[]"); pg.locator('.fd-animal').nth(1).click(); pg.wait_for_timeout(2600); log=pg.evaluate('window.__log')
+    print('feed: tapping an animal says its name, then its call', 'say:'+zh[who] in log and called(who,log), who, [] if called(who,log) else log)
     pc=pg.locator('.tray .piece').first; f=pc.get_attribute('data-id')
     drag(pg,pc,pg.locator(f'.fd-spot:not([data-food="{f}"])').first); pg.wait_for_timeout(500)
     print('feed: wrong animal refuses', len(set(foods))==fcfg['count'] and pg.locator('.tray .piece').count()==fcfg['count'] and pg.locator('.fd-spot.fed').count()==0)
     pg.evaluate("window.__log=[]"); drag(pg,pc,pg.locator(f'.fd-spot[data-food="{f}"]')); pg.wait_for_timeout(1300)
     print('feed: right animal eats and it is said', pg.locator('.fd-spot.fed').count()==1 and any(x.startswith('say:') and '吃'+zh[f] in x for x in pg.evaluate('window.__log')))
     finish_all('.tray .piece:not([data-busy])', lambda pc: f'.fd-spot[data-food="{pc.get_attribute("data-id")}"]', 1100)
-    print('feed: all fed wins', pg.locator('#win.on').count()==1); great_after('feed', 5000)
+    print('feed: all fed wins', pg.locator('#win.on').count()==1); eaters=pg.eval_on_selector_all('.fd-animal','a=>a.map(x=>x.dataset.id)'); great_after('feed', 9000)
+    log=pg.evaluate('window.__log'); print('feed: every animal calls after eating', all(called(a,log) for a in eaters), eaters, [] if all(called(a,log) for a in eaters) else log)
     pg.click('#replay'); pg.wait_for_timeout(300)
     print('feed: next round has other animals', not set(first)&set(pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.getAttribute("aria-label").split("想吃")[0])')))
     # peekaboo: in every habitat the hidden animals are really covered; tapping brings them out; all out wins

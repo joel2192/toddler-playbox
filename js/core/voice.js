@@ -1,6 +1,6 @@
 /* voice.js — the words games say, and parents' own recordings of them.
    Every word has a key: 'item:<id>' (a piece, e.g. item:n1), 'color:<key>',
-   'size:<thing>-<n>' (big / middle / small bowl…), or 'great'.
+   'size:<thing>-<n>' (big / middle / small bowl…), 'call:<id>' (the sound an animal makes), or 'great'.
    speak(key, sound, tts) plays, in order of preference:
      1. the parent's recording for that key (made in parent mode),
      2. the recording that ships with the app (sound id from content/sounds.json),
@@ -60,6 +60,9 @@
 
   // Shortcuts used by games
   const item = (s, tts) => speak('item:' + s.id, s.sound, tts || [[s.label.zh, 'zh-TW']]);
+  // An animal's call: a recording if there is one ("call" in items.json), else the word for it ("cry").
+  const cry = s => (s.cry ? [[s.cry, 'zh-TW']] : null);
+  const call = s => speak('call:' + s.id, s.call, cry(s));
   const great = () => speak('great', 'great', [['好棒', 'zh-TW']]);
 
   // ---- recording (parent mode) ----
@@ -155,5 +158,5 @@
     return { files, zip: files.length ? zip(files) : null };
   }
 
-  K.voice = { init, speak, item, great, source, save, remove, has: k => mine.has(k), count: () => mine.size, record, canRecord, tidy, exportAll };
+  K.voice = { init, speak, item, call, cry, great, source, save, remove, has: k => mine.has(k), count: () => mine.size, record, canRecord, tidy, exportAll };
 })();
