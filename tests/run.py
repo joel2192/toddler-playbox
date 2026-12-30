@@ -452,7 +452,16 @@ try:
     pg.mouse.move(195,60); pg.mouse.down(); pg.mouse.move(60,70,steps=5); pg.mouse.up(); beside=mud()==m0
     rub([.45]); m1=mud(); part=0<m1<m0*.95 and pg.locator('.ws-animal.clean').count()==0
     print('wash: only the rubbed part gets clean', m0>20000 and beside and part, m0, beside, m1)
-    rub([.1,.28,.45,.62,.8,.95]); print('wash: clean when all is rubbed', pg.locator('.ws-animal.clean').count()==1)
+    rub([.1,.28,.45]); most=pg.locator('.ws-animal.clean').count()==0
+    # wipe the rest in single moves: whatever move happens to be the last one must finish the bath
+    r=pg.locator('.ws-animal').bounding_box(); steps=0; low=1
+    for v in [.1,.22,.34,.46,.58,.7,.82,.94]:
+        for u in [.06,.18,.3,.42,.54,.66,.78,.9]:
+            if pg.locator('.ws-animal.clean').count(): break
+            low=mud()/m0
+            pg.mouse.move(r['x']+u*r['width'],r['y']+v*r['height']); pg.mouse.down(); pg.mouse.move(r['x']+(u+.06)*r['width'],r['y']+v*r['height']); pg.mouse.up(); steps+=1; pg.wait_for_timeout(160)
+    print('wash: not finished while clear mud is left', most and low<=.09, round(low,3))
+    print('wash: clean when all is rubbed', pg.locator('.ws-animal.clean').count()==1)
     great_after('wash', 5000)
     pg.click('.done-again'); pg.wait_for_selector('.ws-animal:not(.clean) .ws-mud'); print('wash: then another muddy animal', mud()>20000 and pg.locator('.ws-animal').get_attribute('aria-label')!=who)
     hold(pg,'#home'); print('wash: leaves no full-screen styles behind', pg.evaluate("!document.body.classList.contains('at-exploring')&&!document.getElementById('view').classList.contains('at-map-view')"))

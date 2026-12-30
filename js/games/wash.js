@@ -50,7 +50,7 @@
       const scene = view.querySelector('.ws-scene'), body = view.querySelector('.ws-animal');
       const sponge = view.querySelector('.ws-sponge'), place = view.querySelector('.ws-place');
       let id = null, mud = null, mini = null, total = 1, left = 1;
-      let game = 0, ready = false, idleTimer = null, lastBubble = 0, moves = 0;
+      let game = 0, ready = false, idleTimer = null, checkTimer = null, lastBubble = 0, moves = 0;
 
       async function newGame(first) {
         const me = ++game;
@@ -125,10 +125,15 @@
           c.lineWidth = k * n; c.beginPath(); c.moveTo(pu * n, pv * n); c.lineTo(u * n + 0.01, v * n); c.stroke();
         });
         bubble(x, y); A.fx.scrub();
-        if (++moves % 4 && (x !== px || y !== py)) return;    // counting every few moves is enough
+        // counting every few moves is enough, and once more when the finger stops, so the last wipe always counts
+        clearTimeout(checkTimer);
+        if (++moves % 4 && (x !== px || y !== py)) checkTimer = setTimeout(check, 120); else check();
+      });
+      function check() {
+        if (!ready) return;
         left = filled(mini);
         if (left <= total * (1 - cfg.doneAt)) clean();
-      });
+      }
 
       async function clean() {
         const me = game, s = K.assets.item(id);
@@ -151,7 +156,7 @@
         restart: () => newGame(),
         state: () => ({ id }),
         unmount() {
-          game++; ready = false; clearTimeout(idleTimer); stopRub(); A.stopVoice();
+          game++; ready = false; clearTimeout(idleTimer); clearTimeout(checkTimer); stopRub(); A.stopVoice();
           view.classList.remove('at-map-view'); view.style.removeProperty('--at-sky'); document.body.classList.remove('at-exploring');
         }
       };

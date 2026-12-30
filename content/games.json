@@ -107,7 +107,7 @@
     }
   },
   "wash": {
-    "label": "洗澡擦擦樂", "items": ["pig", "elephant", "cow", "sheep", "rabbit", "panda", "polar-bear", "duck", "hippo", "zebra", "penguin", "arctic-fox"], "background": "img/wash/bath-portrait.jpg", "sky": "#b9f4f0", "mud": "img/wash/mud.jpg", "sponge": "img/wash/sponge.png", "cover": 0.55, "brush": 0.3, "doneAt": 0.9, "hintMs": 4000, "greatPauseMs": 1000
+    "label": "洗澡擦擦樂", "items": ["pig", "elephant", "cow", "sheep", "rabbit", "panda", "polar-bear", "duck", "hippo", "zebra", "penguin", "arctic-fox"], "background": "img/wash/bath-portrait.jpg", "sky": "#b9f4f0", "mud": "img/wash/mud.jpg", "sponge": "img/wash/sponge.png", "cover": 0.55, "brush": 0.3, "doneAt": 0.97, "hintMs": 4000, "greatPauseMs": 1000
   },
   "feed": {
     "label": "餵動物", "background": "img/explore/farm-portrait.jpg", "count": 3, "say": "{animal}吃{food}", "greatPauseMs": 1000,
