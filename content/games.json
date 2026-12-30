@@ -111,7 +111,7 @@
   },
   "feed": {
     "label": "餵動物", "background": "img/explore/farm-portrait.jpg", "count": 3, "say": "{animal}吃{food}", "greatPauseMs": 1000,
-    "pairs": [["rabbit", "carrot"], ["panda", "bamboo"], ["squirrel", "acorn"], ["penguin", "fish"], ["seal", "fish"], ["dog", "bone"], ["cow", "hay"], ["horse", "hay"], ["sheep", "hay"], ["bear", "honey"], ["chicken", "corn"], ["monkey", "banana"], ["elephant", "apple"]]
+    "pairs": [["rabbit", "carrot"], ["panda", "bamboo"], ["squirrel", "acorn"], ["penguin", "fish"], ["seal", "fish"], ["dog", "bone"], ["cow", "hay"], ["horse", "hay"], ["sheep", "hay"], ["bear", "honey"], ["chicken", "corn"], ["monkey", "banana"], ["elephant", "apple"], ["lion", "meat"], ["tiger", "meat"], ["cat", "fish"]]
   },
   "peekaboo": {
     "label": "躲貓貓", "count": 4, "viewMs": 700, "greatPauseMs": 1000,

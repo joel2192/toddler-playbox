@@ -94,7 +94,7 @@
   { "id": "goose", "label": { "zh": "鵝", "en": "goose" }, "color": "yellow", "art": { "type": "image", "src": "img/animals/goose.png" } },
   { "id": "alpaca", "label": { "zh": "羊駝", "en": "alpaca" }, "color": "yellow", "art": { "type": "image", "src": "img/animals/alpaca.png" } },
   { "id": "water-buffalo", "label": { "zh": "水牛", "en": "water buffalo" }, "color": "purple", "art": { "type": "image", "src": "img/animals/water-buffalo.png" } },
-  { "id": "tiger", "label": { "zh": "老虎", "en": "tiger" }, "color": "orange", "art": { "type": "image", "src": "img/animals/tiger.png" } },
+  { "id": "tiger", "label": { "zh": "老虎", "en": "tiger" }, "color": "orange", "art": { "type": "image", "src": "img/animals/tiger.png" }, "cry": "吼吼吼" },
   { "id": "panda", "label": { "zh": "熊貓", "en": "panda" }, "color": "purple", "art": { "type": "image", "src": "img/animals/panda.png" }, "cry": "嗯嗯嗯" },
   { "id": "raccoon", "label": { "zh": "浣熊", "en": "raccoon" }, "color": "purple", "art": { "type": "image", "src": "img/animals/raccoon.png" } },
   { "id": "hedgehog", "label": { "zh": "刺蝟", "en": "hedgehog" }, "color": "orange", "art": { "type": "image", "src": "img/animals/hedgehog.png" } },
@@ -103,7 +103,7 @@
   { "id": "starfish", "label": { "zh": "海星", "en": "starfish" }, "color": "red", "art": { "type": "image", "src": "img/animals/starfish.png" } },
   { "id": "lobster", "label": { "zh": "龍蝦", "en": "lobster" }, "color": "red", "art": { "type": "image", "src": "img/animals/lobster.png" } },
   { "id": "elephant", "label": { "zh": "大象", "en": "elephant" }, "color": "blue", "art": { "type": "image", "src": "img/animals/elephant.png" }, "cry": "叭叭叭" },
-  { "id": "lion", "label": { "zh": "獅子", "en": "lion" }, "color": "orange", "art": { "type": "image", "src": "img/animals/lion.png" } },
+  { "id": "lion", "label": { "zh": "獅子", "en": "lion" }, "color": "orange", "art": { "type": "image", "src": "img/animals/lion.png" }, "cry": "吼吼吼" },
   { "id": "giraffe", "label": { "zh": "長頸鹿", "en": "giraffe" }, "color": "yellow", "art": { "type": "image", "src": "img/animals/giraffe.png" } },
   { "id": "zebra", "label": { "zh": "斑馬", "en": "zebra" }, "color": "purple", "art": { "type": "image", "src": "img/animals/zebra.png" } },
   { "id": "rhino", "label": { "zh": "犀牛", "en": "rhinoceros" }, "color": "purple", "art": { "type": "image", "src": "img/animals/rhino.png" } },
@@ -141,5 +141,6 @@
   { "id": "corn", "label": { "zh": "玉米", "en": "corn" }, "color": "yellow", "art": { "type": "image", "src": "img/food/corn.png" } },
   { "id": "bowl", "label": { "zh": "碗", "en": "bowl" }, "color": "green", "art": { "type": "image", "src": "img/size/bowl-full.png" } },
   { "id": "chair", "label": { "zh": "椅子", "en": "chair" }, "color": "orange", "art": { "type": "image", "src": "img/size/chair.png" } },
-  { "id": "bed", "label": { "zh": "床", "en": "bed" }, "color": "pink", "art": { "type": "image", "src": "img/size/bed.png" } }
+  { "id": "bed", "label": { "zh": "床", "en": "bed" }, "color": "pink", "art": { "type": "image", "src": "img/size/bed.png" } },
+  { "id": "meat", "label": { "zh": "肉", "en": "meat" }, "color": "red", "art": { "type": "image", "src": "img/food/meat.png" } }
 ]
