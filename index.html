@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>寶寶遊戲盒</title>
 <meta name="claude:search" content="給幼兒玩的遊戲合集，畫面沒有文字，全部用圖示操作。首頁有三個大圖示：形狀拼板（把立體形狀、字母、數字放回木板凹槽）、形狀投投盒（把形狀投進盒子的洞，會掉下去發出咚聲）、數字按按看（按數字播放家長錄的唸法）。也叫幼兒益智遊戲、shape sorter、點讀遊戲。">
+<!-- needed first: the content lists and the home picture (it can start before the scripts have run) -->
+<link rel="preload" href="img/home/home-portrait.jpg" as="image">
+<link rel="preload" href="content/games.json" as="fetch" crossorigin>
+<link rel="preload" href="content/items.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 <!-- add to home screen: own icon, opens full screen without the browser bars -->
 <link rel="manifest" href="manifest.webmanifest">

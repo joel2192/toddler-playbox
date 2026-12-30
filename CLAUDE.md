@@ -21,7 +21,8 @@
 - 新遊戲：js/games/名稱.js（格式照 numbers.js：tile() + mount() 回傳 { unmount, restart?, state? }），
   在 index.html 加 script，在 content/games.json 的 order 和設定加上它，並加進 tests/run.py。
 - 新錄音：轉成 MP3（ffmpeg 去掉開頭空白、loudnorm），放 snd/，登記在 content/sounds.json。
-- 新圖片：去背 PNG 放 img/，在 items.json 用 "art": { "type": "image", "src": "img/…" }。
+- 新圖片：去背 PNG 放 img/，在 items.json 用 "art": { "type": "image", "src": "img/…" }（寫 PNG 的路徑）。
+  再跑 `python3 tools/webp.py` 產生輕量的 WebP 一起 commit；App 只會載 WebP，PNG 是原檔。
 
 ## 畫面與內容
 - 畫面上不要有任何文字，全部用圖示。文字只放在 aria-label 或 .sr。

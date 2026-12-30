@@ -84,6 +84,10 @@ if len(zcfg['names'])!=len(zcfg['sizes']) or any(b>a*.75 for a,b in zip(zcfg['si
 jl = json.load(open(os.path.join(ROOT, games['jigsaw']['data']), encoding='utf-8'))['items']
 problems += [f'jigsaw: unknown picture {p["item"]}' for p in games['jigsaw']['pictures'] if p['item'] not in items]
 problems += [f'jigsaw: no {n}-piece cut for {p["layout"]}' for p in games['jigsaw']['pictures'] for n in [games['jigsaw']['pieces']] if str(n) not in jl.get(p['layout'], {}).get('layouts', {})]
+# the app loads light .webp copies of the PNGs named in content/ (python3 tools/webp.py makes them)
+sys.path.insert(0, os.path.join(ROOT, 'tools')); import webp
+problems += [f'no up-to-date .webp for {p}: run python3 tools/webp.py' for p in webp.stale()]
+problems += [f'{p[:-4]}.webp is over 150 KB' for p in webp.used() if os.path.exists(os.path.join(ROOT, p[:-4]+'.webp')) and os.path.getsize(os.path.join(ROOT, p[:-4]+'.webp')) > 150000]
 print('content ok', not problems, problems)
 if problems: sys.exit(1)
 
@@ -440,6 +444,12 @@ try:
     finish_all('.tray .piece:not([data-busy])', lambda pc: f'.sz-spot[data-n="{pc.get_attribute("data-id")}"]', 500)
     pg.wait_for_function("document.querySelector('#win.on')", timeout=9000); great_after('size', 3000)
     pg.click('#replay'); pg.wait_for_timeout(300); print('size: a new game starts', pg.locator('.tray .piece').count()==n_sz and pg.locator('.sz-thing').count()==0)
+    # loading: the home pictures come before those of the games, and no original PNG is ever fetched
+    cx=b.new_context(viewport={'width':390,'height':844}); lp=cx.new_page(); got=[]; lp.on('request',lambda r: '/img/' in r.url and not r.url.endswith('.json') and got.append(r.url.split('/img/')[1]))
+    lp.goto('http://localhost:8765/index.html'); lp.wait_for_selector('.hm'); lp.wait_for_timeout(300)
+    need=lp.evaluate("[...new Set([...document.querySelectorAll('.hm img,.hm image')].map(i=>(i.getAttribute('src')||i.getAttribute('href')).replace('img/','')))]")
+    lp.wait_for_timeout(2500); first=[x for x in got if not x.startswith('icon/')][:len(need)]
+    print('home pictures load first, light ones only', set(first)==set(need) and not [x for x in got if x.endswith('.png') and not x.startswith('icon/')] and len(got)>100, len(need), len(got), [x for x in first if x not in need][:3]); cx.close()
     # wash: rubbing beside the animal or only a part of it is not enough; all of it is; then another animal
     start('wash'); pg.wait_for_selector('.ws-mud')
     def mud(): return pg.evaluate("(()=>{const c=document.querySelector('.ws-mud'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>110)n++;return n})()")

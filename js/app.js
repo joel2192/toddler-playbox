@@ -64,7 +64,7 @@
     d = d || {};
     K.assets.load()
       .then(() => { U.hold(homeBtn, K.content.games.homeHoldMs, () => go('home')); K.parent.init(); const back = !d.route && K.home.resume(K.content.games.resumeMs);   // reopened soon after: straight back to that game
-        if (back) go(back.route, null, back.mode); else go(d.route || 'home', d.state); return K.voice.init(); })
+        if (back) go(back.route, null, back.mode); else go(d.route || 'home', d.state); K.assets.warm(); return K.voice.init(); })
       .catch(err => { console.error(err); view.innerHTML = '<p class="sr">內容載入失敗</p>'; });
   };
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
