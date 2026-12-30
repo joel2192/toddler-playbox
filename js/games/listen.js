@@ -14,8 +14,8 @@
       return ART.svg(
         ART.icon(a, 0, 46, 50) + ART.icon(b, 50, 46, 50) +
         `<circle cx="50" cy="24" r="22" fill="var(--acc)"/>` +
-        `<g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">` +
-        `<path d="M38 20v8h5l7 6V14l-7 6z" fill="#fff"/><path d="M56 19q4 5 0 10M61 14.5q8 9.5 0 19"/></g>`
+        `<g fill="none" stroke="var(--icon-ink)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">` +
+        `<path d="M38 20v8h5l7 6V14l-7 6z" fill="var(--icon-ink)"/><path d="M56 19q4 5 0 10M61 14.5q8 9.5 0 19"/></g>`
       );
     },
 
