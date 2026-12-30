@@ -304,6 +304,9 @@ try:
     apart=all(abs((a[0]+a[2]/2)-(c[0]+c[2]/2))>a[2]*0.9 or abs((a[1]+a[3]/2)-(c[1]+c[3]/2))>a[3]*0.9 for i,a in enumerate(boxes) for c in boxes[i+1:])
     inside=all(a[0]>=-1 and a[0]+a[2]<=391 for a in boxes)
     print('home map: one stop per game, apart, on screen', len(boxes)==sum(len(games[g].get('homeGroups',[1])) for g in games['order']) and apart and inside, len(boxes), apart, inside)
+    # the picture's sky runs on behind the top bar: same colour, or a line shows across the screen
+    print('home sky meets the picture without a line', pg.evaluate("""()=>{const im=document.querySelector('.hm-pic img'),c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');
+      x.drawImage(im,im.naturalWidth/2,0,1,1,0,0,1,1);const a=[...x.getImageData(0,0,1,1).data],b=getComputedStyle(document.querySelector('.hm'),'::before').backgroundColor.match(/[0-9]+/g).map(Number);return Math.max(...[0,1,2].map(i=>Math.abs(a[i]-b[i])))<=4}"""))
     print('home background picture shows', pg.evaluate("document.querySelector('.hm-pic img').decode().then(()=>true,()=>false)"))
     pg.evaluate("sessionStorage.setItem('keepLast','1')")
     pg.click('[data-go="jigsaw"]'); pg.wait_for_timeout(400)

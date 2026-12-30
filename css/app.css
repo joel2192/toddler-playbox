@@ -12,7 +12,8 @@
 --red:#ec7970;--red-edge:#b9534b;--green:#69be8b;--yellow:#edc650;--blue:#619fdf;
 --orange-light:#f7c08b;--orange-deep:#d58b4d;
 /* home map */
---hm-sky:#dceefa;--hm-grass:#c8ec94;--hm-road:#fff6e6;--hm-dash:#e9d2ad}
+--hm-sky:#bfe3ff;      /* must stay the top colour of img/home/home-portrait, not the page background */
+--hm-grass:#c8ec94;--hm-road:#fff6e6;--hm-dash:#e9d2ad}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{overscroll-behavior:none}
