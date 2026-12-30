@@ -141,7 +141,7 @@
         if (me !== game) return;
         if (s.call && K.content.sounds[s.call]) await A.play(s.call);
         if (me !== game) return;
-        U.finish({ work: body, place, colors: [s.color.hex, '#ffffff', '#4da3ff'], viewMs: cfg.greatPauseMs }).then(() => { if (me === game) newGame(); });
+        U.finish({ work: body, place, colors: [s.color.hex, '#ffffff', K.content.theme.colors.blue.hex], viewMs: cfg.greatPauseMs }).then(() => { if (me === game) newGame(); });
       }
 
       const saved = api && api.restore;

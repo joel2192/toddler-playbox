@@ -20,7 +20,7 @@
     close: w => I('<path d="M6 6l12 12M18 6 6 18"/>', w),
     back: w => I('<path d="M15 5l-7 7 7 7"/>', w),
     undo: w => I('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', w),
-    star: w => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc93c" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>`
+    star: w => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="var(--yellow)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>`
   };
 
   let fxRun = 0;
@@ -68,7 +68,7 @@
   // o: { work: element to show off, place: element to put the button in, colors, viewMs }
   function finish(o) {
     const bounce = () => { o.work.classList.remove('done-pop'); void o.work.offsetWidth; o.work.classList.add('done-pop'); };
-    const tap = () => { bounce(); K.audio.fx.ding(); sparks(o.work, (o.colors || [])[0] || '#ffc93c'); };
+    const tap = () => { bounce(); K.audio.fx.ding(); sparks(o.work, (o.colors || [])[0] || K.content.theme.colors.yellow.hex); };
     o.work.addEventListener('click', tap);
     o.work.classList.add('done-tap');
     bounce();

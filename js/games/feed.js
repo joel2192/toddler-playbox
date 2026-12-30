@@ -5,7 +5,7 @@
 (function () {
   const K = window.Kid, ART = K.art, A = K.audio, U = K.ui, V = K.voice;
   const config = () => K.content.games.feed;
-  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.3A5 5 0 0 1 12 6.2a5 5 0 0 1 9.5 2.1c0 3.7-2.5 7.2-9.5 12.2z" fill="#ff6f61"/></svg>';
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.3A5 5 0 0 1 12 6.2a5 5 0 0 1 9.5 2.1c0 3.7-2.5 7.2-9.5 12.2z" fill="var(--red)"/></svg>';
   let recent = [];   // animals of the last round, so the next one brings others
 
   K.games.feed = {

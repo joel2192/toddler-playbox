@@ -7,8 +7,8 @@
     tile() {
       const C = K.content.theme.colors, v = ART.vec;
       return ART.svg(
-        '<rect x="12" y="58" width="76" height="30" rx="10" fill="#f08a2c"/><rect x="12" y="56" width="76" height="26" rx="10" fill="#ff9f43"/>' +
-        '<rect x="6" y="34" width="88" height="30" rx="10" fill="#fffdf9" stroke="#e6dccb" stroke-width="3"/>' +
+        '<rect x="12" y="58" width="76" height="30" rx="10" fill="var(--orange-deep)"/><rect x="12" y="56" width="76" height="26" rx="10" fill="var(--acc)"/>' +
+        '<rect x="6" y="34" width="88" height="30" rx="10" fill="var(--surface)" stroke="var(--edge)" stroke-width="3"/>' +
         ART.nest(v.hole({ shape: 'star' }), 16, 34, 30) + ART.nest(v.hole({ shape: 'circle' }), 56, 34, 30) +
         ART.nest(v.solid({ shape: 'circle' }, C.red.hex), 58, 0, 26) +
         '<path d="M64 30v4M71 30v5M78 30v4" stroke="#c9d6e3" stroke-width="2.5" stroke-linecap="round"/>'

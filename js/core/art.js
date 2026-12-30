@@ -73,13 +73,13 @@
     },
     recess(spec) {
       const d = markup(spec), sw = strokeW(spec);
-      return g(d, `fill="#d6cab6" stroke="#d6cab6" stroke-width="${sw}" transform="translate(-1.2 -2.2)"`) +
-             g(d, `fill="#ece5d9" stroke="#ece5d9" stroke-width="${sw}"`);
+      return g(d, `fill="var(--recess-shadow)" stroke="var(--recess-shadow)" stroke-width="${sw}" transform="translate(-1.2 -2.2)"`) +
+             g(d, `fill="var(--recess)" stroke="var(--recess)" stroke-width="${sw}"`);
     },
     hole(spec) {
       const d = markup(spec);
       return g(d, 'fill="#fff" transform="translate(50 50) scale(1.1) translate(-50 -49)"') +
-             g(d, 'fill="#e3d9c8" transform="translate(50 50) scale(1.1) translate(-50 -50)"') +
+             g(d, 'fill="var(--hole-lip)" transform="translate(50 50) scale(1.1) translate(-50 -50)"') +
              g(d, 'fill="url(#deep)" transform="translate(50 50) scale(1.05) translate(-50 -50)"');
     }
   };
@@ -134,7 +134,7 @@
     if (o.src) return `<img class="art-cup" src="${esc(o.src)}" alt="" draggable="false">`;
     const { R, B, H, E } = CUP, cx = 60, id = 'cup' + (++cupN);
     const ghost = !!o.ghost;
-    const gBody = hex ? tint(hex, 0.6) : '#e3d9c8', gTop = hex ? tint(hex, 0.78) : '#ece5d9';
+    const gBody = hex ? tint(hex, 0.6) : 'var(--hole-lip)', gTop = hex ? tint(hex, 0.78) : 'var(--recess)';
     const body = ghost ? gBody : `url(#${id}b)`;
     const defs = ghost ? '' :
       `<defs><linearGradient id="${id}b" x1="0" x2="1"><stop offset="0" stop-color="${shade(hex, 0.78)}"/>` +

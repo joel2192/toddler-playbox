@@ -1,11 +1,11 @@
 {
   "colors": {
-    "red":    { "hex": "#ff6f61", "zh": "紅色",   "en": "red" },
-    "orange": { "hex": "#ff9f43", "zh": "橘色",   "en": "orange" },
-    "yellow": { "hex": "#ffc93c", "zh": "黃色",   "en": "yellow" },
-    "green":  { "hex": "#4fcb8a", "zh": "綠色",   "en": "green" },
-    "blue":   { "hex": "#4da3ff", "zh": "藍色",   "en": "blue" },
-    "purple": { "hex": "#a07cf0", "zh": "紫色",   "en": "purple" },
-    "pink":   { "hex": "#ff8fb8", "zh": "粉紅色", "en": "pink" }
+    "red":     { "hex": "#ec7970", "zh": "紅色", "en": "red" },
+    "orange":  { "hex": "#f2a35d", "zh": "橘色", "en": "orange" },
+    "yellow":  { "hex": "#edc650", "zh": "黃色", "en": "yellow" },
+    "green":   { "hex": "#69be8b", "zh": "綠色", "en": "green" },
+    "blue":    { "hex": "#619fdf", "zh": "藍色", "en": "blue" },
+    "purple":  { "hex": "#a58ad7", "zh": "紫色", "en": "purple" },
+    "pink":    { "hex": "#e99db8", "zh": "粉紅色", "en": "pink" }
   }
 }
