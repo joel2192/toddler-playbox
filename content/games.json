@@ -114,15 +114,16 @@
     "pairs": [["rabbit", "carrot"], ["panda", "bamboo"], ["squirrel", "acorn"], ["penguin", "fish"], ["seal", "fish"], ["dog", "bone"], ["cow", "hay"], ["horse", "hay"], ["sheep", "hay"], ["bear", "honey"], ["chicken", "corn"], ["monkey", "banana"], ["elephant", "apple"]]
   },
   "peekaboo": {
-    "label": "躲貓貓", "count": 4, "viewMs": 700, "greatPauseMs": 1000,
-    "sets": {
-      "animal": {"cover": "img/peekaboo/farm-haystack.png", "base": 0.857, "rise": 0.5},
-      "forest": {"cover": "img/peekaboo/forest-bush.png", "base": 0.83, "rise": 0.5},
-      "ocean": {"cover": "img/peekaboo/ocean-coral.png", "base": 0.863, "rise": 0.38},
-      "savanna": {"cover": "img/peekaboo/savanna-grass.png", "base": 0.807, "rise": 0.42},
-      "polar": {"cover": "img/peekaboo/polar-snow.png", "base": 0.754, "rise": 0.38},
-      "dino": {"cover": "img/peekaboo/dino-fern.png", "base": 0.795, "rise": 0.42}
-    }
+    "label": "躲貓貓", "animals": 3, "covers": 8, "show": 0.42, "viewMs": 700, "greatPauseMs": 1000,
+    "props": {
+      "haystack": {"src": "img/peekaboo/farm-haystack.png", "base": 0.857},
+      "bush": {"src": "img/peekaboo/forest-bush.png", "base": 0.83},
+      "coral": {"src": "img/peekaboo/ocean-coral.png", "base": 0.863},
+      "grass": {"src": "img/peekaboo/savanna-grass.png", "base": 0.807},
+      "snow": {"src": "img/peekaboo/polar-snow.png", "base": 0.754},
+      "fern": {"src": "img/peekaboo/dino-fern.png", "base": 0.795}
+    },
+    "sets": {"animal": ["haystack", "bush"], "forest": ["bush", "fern"], "ocean": ["coral"], "savanna": ["grass", "bush"], "polar": ["snow"], "dino": ["fern", "bush", "grass"]}
   },
   "size": {
     "label": "大小配對", "sizes": [1, 0.64, 0.38], "names": ["大", "中", "小"], "greatPauseMs": 1000, "animals": ["bear", "panda", "rabbit", "cat", "dog", "pig", "elephant", "lion", "penguin"],

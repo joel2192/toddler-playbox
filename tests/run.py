@@ -74,7 +74,9 @@ if not os.path.isfile(os.path.join(ROOT,fcfg['background'])): problems.append('f
 
 kcfg=games['peekaboo']
 problems += [f'peekaboo {k}: no puzzle board or exploration map of that name' for k in kcfg['sets'] if k not in games['puzzle']['sets'] or k not in games['animals']['sets']]
-problems += [f'peekaboo {k}: missing cover' for k,v in kcfg['sets'].items() if not os.path.isfile(os.path.join(ROOT,v['cover']))]
+problems += [f'peekaboo {k}: unknown cover {c}' for k,v in kcfg['sets'].items() for c in v if c not in kcfg['props']]
+problems += [f'peekaboo: missing cover picture {c["src"]}' for c in kcfg['props'].values() if not os.path.isfile(os.path.join(ROOT,c['src']))]
+if kcfg['animals']*2 > kcfg['covers']: problems.append('peekaboo: at least half of the covers must be empty')
 
 zcfg=games['size']
 problems += [f'size: unknown item {i}' for i in zcfg['animals']+[t['item'] for t in zcfg['themes'].values()] if i not in items]
@@ -403,24 +405,30 @@ try:
     print('feed: all fed wins', pg.locator('#win.on').count()==1); great_after('feed', 5000)
     pg.click('#replay'); pg.wait_for_timeout(300)
     print('feed: next round has other animals', not set(first)&set(pg.eval_on_selector_all('.fd-spot','a=>a.map(x=>x.getAttribute("aria-label").split("想吃")[0])')))
-    # peekaboo: in every habitat the hidden animals are really covered; tapping brings them out; all out wins
-    start('peekaboo')
+    # peekaboo: in every habitat, each hidden animal shows a tappable part of itself, on screen, and is not all visible
+    start('peekaboo'); pg.wait_for_selector('.pk-body')
     hid=pg.evaluate("""async()=>{const c=Kid.content.games.peekaboo,all=c.sets,v=document.getElementById('view'),bad=[];
-      const css=document.createElement('style');css.textContent='.pk-animal{animation:none!important}';document.head.append(css);
-      for(const k in all){c.sets={[k]:all[k]};const g=Kid.games.peekaboo.mount(v,{});await new Promise(r=>setTimeout(r,60));
-        for(const s of document.querySelectorAll('.pk-spot')){const a=s.querySelector('.pk-animal').getBoundingClientRect(),b=s.querySelector('.pk-cover').getBoundingClientRect();
-          if(a.top+a.height*.14<b.top+b.height*(all[k].base-.5)||a.left<b.left||a.right>b.right)bad.push(k+':'+s.dataset.id)}
+      for(const k in all)for(let n=0;n<4;n++){c.sets={[k]:all[k]};const g=Kid.games.peekaboo.mount(v,{});
+        for(let i=0;i<100&&v.querySelector('.pk.wait');i++)await new Promise(r=>setTimeout(r,30));
+        const has=v.querySelectorAll('.pk-spot.has').length;if(has!==c.animals||v.querySelectorAll('.pk-spot').length!==c.covers)bad.push([k,'count',has]);
+        for(const b of v.querySelectorAll('.pk-body')){const r=b.getBoundingClientRect(),a=b.parentNode.querySelector('.pk-animal').getBoundingClientRect(),
+            top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          if(r.width<40||r.height<36||r.left<-2||r.right>innerWidth+2||top!==b||r.width*r.height>a.width*a.height*1.35)bad.push([k,b.dataset.id,Math.round(r.width),Math.round(r.height),Math.round(r.left),top&&top.className])}
         g.unmount()}
-      c.sets=all;css.remove();return bad}""")
-    print('peekaboo: hidden animals stay behind their cover', not hid, hid)
-    start('peekaboo'); n_pk=pg.locator('.pk-spot').count(); one=pg.locator('.pk-spot').first; pid=one.get_attribute('data-id')
-    pg.evaluate("window.__log=[]"); one.click(); pg.wait_for_timeout(500); up1=pg.locator('.pk-spot.up').count()==1 and 'say:'+zh[pid] in pg.evaluate('window.__log')
-    pg.evaluate("window.__log=[]"); one.click(); pg.wait_for_timeout(700); again=pg.locator('.pk-spot.up').count()==1 and 'say:'+zh[pid] in pg.evaluate('window.__log')
-    print('peekaboo: jumps out, says its name, and again on another tap', n_pk==kcfg['count'] and up1 and again)
-    for i in range(1,n_pk): pg.locator('.pk-spot').nth(i).click(); pg.wait_for_timeout(120)
+      c.sets=all;return bad}""")
+    print('peekaboo: every hidden animal shows a part that can be tapped', not hid, hid)
+    start('peekaboo'); pg.wait_for_selector('.pk:not(.wait) .pk-body'); n_pk=pg.locator('.pk-body').count()
+    pg.evaluate("window.__log=[]")
+    for i in range(kcfg['covers']): pg.locator('.pk-cover').nth(i).dispatch_event('click')
+    pg.wait_for_timeout(300); print('peekaboo: tapping covers brings nobody out', n_pk==kcfg['animals'] and pg.locator('.pk-spot.out').count()==0 and not [x for x in pg.evaluate('window.__log') if x.startswith('say:')])
+    one=pg.locator('.pk-body').first; pid=one.get_attribute('data-id'); one.click(); pg.wait_for_timeout(1000)
+    up1=pg.locator('.pk-spot.out.front').count()==1 and 'say:'+zh[pid] in pg.evaluate('window.__log')
+    pg.evaluate("window.__log=[]"); one.click(); pg.wait_for_timeout(300)
+    print('peekaboo: tapping the body makes it run out and say its name; again on another tap', up1 and 'say:'+zh[pid] in pg.evaluate('window.__log'))
+    for i in range(1,n_pk): pg.locator('.pk-body').nth(i).click(); pg.wait_for_timeout(120)
     pg.wait_for_function("document.querySelector('#win.on')", timeout=12000)
-    great_after('peekaboo', 3000); pg.click('#replay'); pg.wait_for_timeout(300)
-    print('peekaboo: a new game hides animals again', pg.locator('.pk-spot').count()==n_pk and pg.locator('.pk-spot.up').count()==0)
+    great_after('peekaboo', 3000); pg.click('#replay'); pg.wait_for_selector('.pk:not(.wait) .pk-body'); pg.wait_for_timeout(200)
+    print('peekaboo: a new game hides animals again', pg.locator('.pk-body').count()==n_pk and pg.locator('.pk-spot.out').count()==0)
     # size match, every theme: fits the tray, wrong size refused, right size lands exactly on its slot, all placed wins
     start('size'); bad=[]
     for w,h in [(390,844),(375,667)]:
