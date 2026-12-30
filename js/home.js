@@ -42,7 +42,7 @@
     const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
     const ART = K.art;
     view.innerHTML = `<div class="hm" style="aspect-ratio:${W}/${H}">
-      <img class="hm-bg" src="${ART.esc(K.content.games.homeMap.src)}" alt="" draggable="false">
+      <div class="hm-pic"><img src="${ART.esc(K.content.games.homeMap.src)}" alt="" draggable="false"></div>
       <svg class="hm-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
         <path d="${path}" class="hm-road"/><path d="${path}" class="hm-dash"/></svg>
       ${list.map((g, i) => `<button class="hm-stop" data-go="${g.go}" aria-label="${ART.esc(g.label)}${g.id === lastGame ? '（上次玩的）' : ''}"

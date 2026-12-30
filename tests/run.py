@@ -279,7 +279,7 @@ try:
     apart=all(abs((a[0]+a[2]/2)-(c[0]+c[2]/2))>a[2]*0.9 or abs((a[1]+a[3]/2)-(c[1]+c[3]/2))>a[3]*0.9 for i,a in enumerate(boxes) for c in boxes[i+1:])
     inside=all(a[0]>=-1 and a[0]+a[2]<=391 for a in boxes)
     print('home map: one stop per game, apart, on screen', len(boxes)==sum(len(games[g].get('homeGroups',[1])) for g in games['order']) and apart and inside, len(boxes), apart, inside)
-    print('home background picture shows', pg.evaluate("document.querySelector('img.hm-bg').decode().then(()=>true,()=>false)"))
+    print('home background picture shows', pg.evaluate("document.querySelector('.hm-pic img').decode().then(()=>true,()=>false)"))
     pg.evaluate("sessionStorage.setItem('keepLast','1')")
     pg.click('[data-go="jigsaw"]'); pg.wait_for_timeout(400)
     pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(700)
