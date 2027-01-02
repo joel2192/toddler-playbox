@@ -182,6 +182,12 @@ try:
       return [...document.querySelectorAll('.jg-slot')].map(s=>{{const r=s.getBoundingClientRect();return [s.dataset.id,Math.hypot(r.x-own.x,r.y-own.y)]}}).sort((a,b)=>b[1]-a[1])[0][0]}})()""")
     drag(pg, pc, pg.locator(f'.jg-slot[data-id="{far}"]')); pg.wait_for_timeout(500)
     wrong_ok = pg.locator('.jg-tray .piece').count()==n_jg
+    # caught again while it still slides back, a piece stays under the finger and can be placed
+    drag(pg, pc, pg.locator(f'.jg-slot[data-id="{far}"]')); pg.wait_for_timeout(60)
+    bb=pc.bounding_box(); gx,gy=bb['x']+bb['width']/2,bb['y']+bb['height']/2; pg.mouse.move(gx,gy); pg.mouse.down(); pg.mouse.move(gx+3,gy+3)
+    nb=pc.bounding_box(); off=max(abs(nb['x']+nb['width']/2-gx-3),abs(nb['y']+nb['height']/2-gy-3))
+    hb=pg.locator(f'.jg-slot[data-id="{pid}"]').bounding_box(); pg.mouse.move(hb['x']+hb['width']/2,hb['y']+hb['height']/2,steps=6); pg.mouse.up(); pg.wait_for_timeout(300)
+    print('piece caught on its way back can be placed', off<25 and pg.locator('.jg-tray .piece').count()==n_jg-1, round(off))
     for _ in range(4):
         if not pg.locator('.jg-tray .piece').count(): break
         pc=pg.locator('.jg-tray .piece').first; pid=pc.get_attribute('data-id')

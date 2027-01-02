@@ -17,8 +17,11 @@
       for (const d of active.values()) if (d.p === p) return;
       e.preventDefault();
       try { p.setPointerCapture(e.pointerId); } catch (_) {}
+      // Caught while still sliding back: go on from where it is now, or it would jump away from the finger.
+      const t = getComputedStyle(p).transform, m = new DOMMatrix(t === 'none' ? '' : t), ox = m.e, oy = m.f;
       p.classList.remove('back', 'shake'); p.classList.add('drag');
-      active.set(e.pointerId, { p, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
+      active.set(e.pointerId, { p, x: e.clientX - ox, y: e.clientY - oy, dx: ox, dy: oy });
+      if (ox || oy) p.style.transform = `translate(${ox}px,${oy}px) scale(1.06)`;
     };
     const move = e => {
       const d = active.get(e.pointerId); if (!d) return;
