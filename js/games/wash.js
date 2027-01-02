@@ -50,7 +50,7 @@
       const scene = view.querySelector('.ws-scene'), body = view.querySelector('.ws-animal');
       const sponge = view.querySelector('.ws-sponge'), place = view.querySelector('.ws-place');
       let id = null, mud = null, mini = null, total = 1, left = 1;
-      let game = 0, ready = false, idleTimer = null, lastBubble = 0, moves = 0;
+      let game = 0, ready = false, idleTimer = null, moves = 0;
 
       async function newGame(first) {
         const me = ++game;
@@ -101,19 +101,6 @@
       }
       const rest = () => { sponge.style.left = sponge.style.top = ''; sponge.classList.remove('away'); sponge.classList.add('idle', 'home'); };
 
-      function bubble(x, y) {
-        const now = performance.now();
-        if (reduce() || now - lastBubble < 70) return;
-        lastBubble = now;
-        const r = scene.getBoundingClientRect(), b = document.createElement('span'), z = 14 + Math.random() * 26;
-        b.className = 'ws-bubble';
-        b.style.cssText = `left:${x - r.left + (Math.random() - 0.5) * 70}px;top:${y - r.top + (Math.random() - 0.5) * 50}px;width:${z}px;height:${z}px`;
-        scene.appendChild(b);
-        b.animate([{ transform: 'scale(.3)', opacity: 0.95 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.3 },
-          { transform: `translate(${(Math.random() - 0.5) * 40}px,-${50 + Math.random() * 60}px) scale(1.1)`, opacity: 0 }],
-          { duration: 900 + Math.random() * 500, easing: 'ease-out' }).onfinish = () => b.remove();
-      }
-
       const stopRub = K.rub(scene, (x, y, px, py) => {
         if (!ready) return;
         moveSponge(x, y);
@@ -124,7 +111,7 @@
           const n = c.canvas.width;
           c.lineWidth = k * n; c.beginPath(); c.moveTo(pu * n, pv * n); c.lineTo(u * n + 0.01, v * n); c.stroke();
         });
-        bubble(x, y); A.fx.scrub();
+        U.bubble(scene, x, y); A.fx.scrub();
         if (++moves % 4 && (x !== px || y !== py)) return;    // counting every few moves is enough
         left = filled(mini);
         if (left <= total * (1 - cfg.doneAt)) clean();

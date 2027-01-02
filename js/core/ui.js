@@ -54,6 +54,21 @@
     }
   }
 
+  // A soap bubble rising from (x, y) on the screen; asks as often as it likes, shows one every 70 ms.
+  let lastBubble = 0;
+  function bubble(scene, x, y) {
+    const now = performance.now();
+    if (reduce() || now - lastBubble < 70) return;
+    lastBubble = now;
+    const r = scene.getBoundingClientRect(), b = document.createElement('span'), z = 14 + Math.random() * 26;
+    b.className = 'ws-bubble';
+    b.style.cssText = `left:${x - r.left + (Math.random() - 0.5) * 70}px;top:${y - r.top + (Math.random() - 0.5) * 50}px;width:${z}px;height:${z}px`;
+    scene.appendChild(b);
+    b.animate([{ transform: 'scale(.3)', opacity: 0.95 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.3 },
+      { transform: `translate(${(Math.random() - 0.5) * 40}px,-${50 + Math.random() * 60}px) scale(1.1)`, opacity: 0 }],
+      { duration: 900 + Math.random() * 500, easing: 'ease-out' }).onfinish = () => b.remove();
+  }
+
   // Win screen. Resolves with 'replay' or 'next'.
   let winDone = null;
   function win(o = {}) {
@@ -119,6 +134,6 @@
     return () => { cancel(); btn.removeEventListener('pointerdown', down); };
   }
 
-  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, win, finish, backdrop, hideWin, initWin, hold };
+  K.ui = { wait, shuf, ICON, confetti, stopFx, sparks, bubble, win, finish, backdrop, hideWin, initWin, hold };
   K.games = K.games || {}; // each file in js/games/ adds itself here
 })();

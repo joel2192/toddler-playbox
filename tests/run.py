@@ -66,6 +66,10 @@ wcfg=games['wash']
 problems += [f'wash: unknown item {i}' for i in wcfg['items'] if i not in items]
 problems += [f'wash: missing picture {wcfg[k]}' for k in ('background','mud','sponge') if not os.path.isfile(os.path.join(ROOT,wcfg[k]))]
 
+bcfg=games['brush']
+problems += [f'brush: missing picture {bcfg[k]}' for k in ('background','hippo','face','happy','toothbrush','plaque') if not os.path.isfile(os.path.join(ROOT,bcfg[k]))]
+if any(not(0<=x and 0<=y and x+w<=1 and y+h<=1) for x,y,w,h in bcfg['teeth']): problems.append('brush: a tooth is outside the picture')
+
 fcfg=games['feed']
 problems += [f'feed: unknown item {i}' for q in fcfg['pairs'] for i in q if i not in items]
 if len({q[1] for q in fcfg['pairs']}) < fcfg['count']: problems.append('feed: not enough different foods')
@@ -456,6 +460,23 @@ try:
     great_after('wash', 5000)
     pg.click('.done-again'); pg.wait_for_selector('.ws-animal:not(.clean) .ws-mud'); print('wash: then another muddy animal', mud()>20000 and pg.locator('.ws-animal').get_attribute('aria-label')!=who)
     hold(pg,'#home'); print('wash: leaves no full-screen styles behind', pg.evaluate("!document.body.classList.contains('at-exploring')&&!document.getElementById('view').classList.contains('at-map-view')"))
+    # brush: brushing the forehead does nothing; one tooth shines by itself; all teeth finish the game; then again
+    start('brush'); pg.wait_for_selector('.br-hippo:not(.wait)')
+    def plaque(): return pg.evaluate("(()=>{const c=document.querySelector('.br-plaque'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>110)n++;return n})()")
+    def brush(i):
+        r=pg.locator('.br-tooth').nth(i).bounding_box(); pg.mouse.move(r['x'],r['y']); pg.mouse.down()
+        for v in (.05,.35,.65,.98): pg.mouse.move(r['x'],r['y']+v*r['height'],steps=3); pg.mouse.move(r['x']+r['width'],r['y']+v*r['height'],steps=6)
+        pg.mouse.up(); pg.wait_for_timeout(60)
+    p0=plaque(); h=pg.locator('.br-hippo').bounding_box()
+    pg.mouse.move(h['x']+h['width']*.3,h['y']+h['height']*.12); pg.mouse.down(); pg.mouse.move(h['x']+h['width']*.7,h['y']+h['height']*.12,steps=6); pg.mouse.up(); fore=plaque()==p0
+    brush(1); one=pg.locator('.br-tooth.clean').count()==1 and pg.locator('.br-hippo.clean').count()==0
+    print('brush: one tooth shines by itself', p0>20000 and fore and one, p0, fore, pg.locator('.br-tooth.clean').count())
+    for i in range(len(bcfg['teeth'])): brush(i)
+    print('brush: done when every tooth is clean', pg.locator('.br-hippo.clean').count()==1 and plaque()==0, plaque())
+    great_after('brush', 5500)
+    pg.evaluate('window.__log=[]')
+    pg.click('.done-again'); pg.wait_for_selector('.br-hippo:not(.clean):not(.wait)'); print('brush: then dirty teeth again', plaque()==p0 and pg.locator('.br-tooth.clean').count()==0)
+    pg.wait_for_timeout(400); print('brush: asks to brush', 'say:'+bcfg['ask'] in pg.evaluate('window.__log'))
     # 3. rotating boards: six of the list each round, and not always the same six
     rot=[k for k,st in games['puzzle']['sets'].items() if st.get('rotate')]
     for k in rot[:2]:

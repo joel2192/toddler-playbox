@@ -1,5 +1,5 @@
 {
-  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash", "feed", "peekaboo", "size"],
+  "order": ["puzzle", "dropbox", "colors", "stack", "jigsaw", "numbers", "animals", "listen", "wash", "brush", "feed", "peekaboo", "size"],
   "homeHoldMs": 1000,
   "parentHoldMs": 2000, "resumeMs": 43200000, "homeMap": {"src": "img/home/home-portrait.jpg"}, "worldMap": {"src": "img/map/world-portrait.jpg", "ratio": [941, 1672], "spots": {"animal": [28, 24], "forest": [72, 30], "ocean": [27, 51], "savanna": [72, 56], "polar": [27, 77], "dino": [70, 80]}},
 
@@ -108,6 +108,12 @@
   },
   "wash": {
     "label": "洗澡擦擦樂", "items": ["pig", "elephant", "cow", "sheep", "rabbit", "panda", "polar-bear", "duck", "hippo", "zebra", "penguin", "arctic-fox"], "background": "img/wash/bath-portrait.jpg", "sky": "#b9f4f0", "mud": "img/wash/mud.jpg", "sponge": "img/wash/sponge.png", "cover": 0.55, "brush": 0.3, "doneAt": 0.9, "hintMs": 4000, "greatPauseMs": 1000
+  },
+  "brush": {
+    "label": "河馬刷牙", "ask": "幫河馬刷牙", "done": "牙齒好乾淨", "background": "img/brush/bath-portrait.jpg", "sky": "#c9f8f3",
+    "hippo": "img/brush/hippo.svg", "face": "img/brush/hippo-face.svg", "happy": "img/brush/hippo-happy.svg", "toothbrush": "img/brush/toothbrush.svg", "plaque": "img/brush/plaque.jpg",
+    "ratio": 0.8929, "round": 0.052, "teeth": [[0.168, 0.4036, 0.158, 0.175], [0.34, 0.4161, 0.154, 0.1839], [0.506, 0.4161, 0.154, 0.1839], [0.674, 0.4036, 0.158, 0.175], [0.196, 0.7143, 0.148, 0.1536], [0.354, 0.7286, 0.142, 0.1571], [0.504, 0.7286, 0.142, 0.1571], [0.656, 0.7143, 0.148, 0.1536]],
+    "size": 0.13, "doneAt": 0.95, "hintMs": 4000, "greatPauseMs": 1000
   },
   "feed": {
     "label": "餵動物", "background": "img/explore/farm-portrait.jpg", "count": 3, "say": "{animal}吃{food}", "greatPauseMs": 1000,
